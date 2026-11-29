@@ -252,6 +252,25 @@ h1,h2,h3,h4{font-family:var(--font-display);margin:0;text-wrap:balance;letter-sp
 .headline span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
 .headline:hover b{color:var(--gold-bright)}
 .headline:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hl-row{display:flex;gap:10px;align-items:flex-start}
+.hl-body{min-width:0;flex:1}
+.hl-dir{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:4px 6px;
+  border-radius:8px;border:1px solid;font-style:normal;font-family:var(--font-display);font-weight:700;font-size:11px;line-height:1.25;text-align:center}
+.hl-dir b{display:block;font-size:19px;line-height:1;font-weight:700;color:inherit}
+.hl-dir.up{color:var(--bull);border-color:#1d5a3f;background:var(--bull-bg)}
+.hl-dir.down{color:var(--bear);border-color:#6b2b23;background:var(--bear-bg)}
+.hl-dir.mix{color:var(--warn);border-color:#5c4719;background:var(--warn-bg)}
+.hl-dir.flat{color:var(--neutral);border-color:var(--line);background:var(--surface-2)}
+.hl-why{display:block;font-family:var(--font-body);font-size:11px;color:var(--fg-dim);margin-top:2px}
+.tone-sig{display:flex;gap:10px;align-items:center;margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid;font-size:13px;line-height:1.5}
+.tone-sig .ar{flex:none;font:700 26px/1 var(--font-display)}
+.tone-sig strong{display:block;font-family:var(--font-display);font-size:14px}
+.tone-sig.up{color:var(--bull);border-color:#1d5a3f;background:var(--bull-bg)}
+.tone-sig.down{color:var(--bear);border-color:#6b2b23;background:var(--bear-bg)}
+.tone-sig.flat{color:var(--fg-dim);border-color:var(--line);background:var(--surface-2)}
+.tone-sig span{color:var(--fg-dim);font-size:12px}
+.tone-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--fg-dim);margin:6px 0 2px}
+.tone-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
 .step:last-child{border-bottom:0}
 .step .no{width:26px;height:26px;border-radius:8px;border:1px solid var(--gold-dim);color:var(--gold-bright);
@@ -3813,27 +3832,74 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     wrap.appendChild(lb); wrap.appendChild(sel);
     return {wrap:wrap, sel:sel};
   }
+  // Rule-of-thumb levels for the GDELT average tone of conflict news (these are this page's own thresholds, not a GDELT standard):
+  // tone <= -3.0 = severe tension, -3.0..-2.5 = elevated, above -2.5 = ordinary background.
+  var TONE_SEVERE = -3.0, TONE_WATCH = -2.5;
+  function toneZone(v){ return v <= TONE_SEVERE ? "severe" : (v <= TONE_WATCH ? "watch" : "calm"); }
   function toneSpark(tone){
     var ns = "http://www.w3.org/2000/svg";
-    var W = 360, H = 70, P = 4;
+    var W = 360, H = 138, P = 6, PL = 6, PR = 6;
     var vs = tone.map(function(o){ return o[1]; });
-    var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), rg = (mx - mn) || 1;
-    var X = function(i){ return P + (i / (tone.length - 1)) * (W - 2 * P); };
+    var mn = Math.min(Math.min.apply(null, vs), TONE_SEVERE - 0.5) - 0.1;
+    var mx = Math.max(Math.max.apply(null, vs), TONE_WATCH + 0.6) + 0.1;
+    var rg = (mx - mn) || 1;
+    var X = function(i){ return PL + (i / (tone.length - 1)) * (W - PL - PR); };
     var Y = function(v){ return P + (1 - (v - mn) / rg) * (H - 2 * P); };
-    var d = "";
-    tone.forEach(function(o, i){ d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(o[1]).toFixed(1) + " "; });
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("class", "spark");
-    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Tone ข่าวความขัดแย้งย้อนหลัง " + tone.length + " วัน");
-    var ln = document.createElementNS(ns, "path");
-    ln.setAttribute("d", d.trim()); ln.setAttribute("fill", "none"); ln.setAttribute("stroke", "#cfa33c");
-    ln.setAttribute("stroke-width", "2"); ln.setAttribute("stroke-linejoin", "round"); ln.setAttribute("stroke-linecap", "round");
-    svg.appendChild(ln);
-    var dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", X(tone.length - 1).toFixed(1)); dot.setAttribute("cy", Y(tone[tone.length - 1][1]).toFixed(1));
-    dot.setAttribute("r", "3.6"); dot.setAttribute("fill", "#f2cd6b"); dot.setAttribute("stroke", "#0d1410"); dot.setAttribute("stroke-width", "1.6");
-    svg.appendChild(dot);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Tone ข่าวความขัดแย้งย้อนหลัง " + tone.length + " จุด พร้อมเส้นระดับเฝ้าระวัง " + TONE_WATCH + " และรุนแรง " + TONE_SEVERE);
+    function el(tag, attrs){ var e = document.createElementNS(ns, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+    // zones
+    el("rect", {x:0, y:Y(TONE_SEVERE).toFixed(1), width:W, height:(H - Y(TONE_SEVERE)).toFixed(1), fill:"#e2574a", "fill-opacity":"0.16"});
+    el("rect", {x:0, y:Y(TONE_WATCH).toFixed(1), width:W, height:(Y(TONE_SEVERE) - Y(TONE_WATCH)).toFixed(1), fill:"#dba33c", "fill-opacity":"0.13"});
+    // threshold lines + labels
+    [[TONE_WATCH, "#dba33c", "เฝ้าระวัง " + TONE_WATCH.toFixed(1)], [TONE_SEVERE, "#e2574a", "รุนแรง " + TONE_SEVERE.toFixed(1) + " ▲ หนุนทอง"]].forEach(function(l){
+      var y = Y(l[0]).toFixed(1);
+      el("line", {x1:0, x2:W, y1:y, y2:y, stroke:l[1], "stroke-width":"1.2", "stroke-dasharray":"5 4"});
+      var below = l[0] <= TONE_SEVERE;   // the severe label sits under its line at the left, clear of the latest points
+      var t = el("text", {x:below ? 4 : W - 4, y:(Y(l[0]) + (below ? 12 : -3)).toFixed(1), "text-anchor":below ? "start" : "end", "font-size":"10", fill:l[1],
+                          stroke:"#0d1410", "stroke-width":"3", "paint-order":"stroke", "font-weight":"600"});
+      t.textContent = l[2];
+    });
+    var tc = el("text", {x:4, y:"12", "font-size":"10", fill:"#7e9387", stroke:"#0d1410", "stroke-width":"3", "paint-order":"stroke"});
+    tc.textContent = "ปกติ · ข่าวผ่อนคลาย ▼ กดทอง";
+    // data line
+    var d = "";
+    tone.forEach(function(o, i){ d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(o[1]).toFixed(1) + " "; });
+    el("path", {d:d.trim(), fill:"none", stroke:"#f2cd6b", "stroke-width":"2", "stroke-linejoin":"round", "stroke-linecap":"round"});
+    // mark every point that sits in the severe zone
+    tone.forEach(function(o, i){
+      if (o[1] <= TONE_SEVERE && i !== tone.length - 1)
+        el("circle", {cx:X(i).toFixed(1), cy:Y(o[1]).toFixed(1), r:"2.6", fill:"#e2574a", stroke:"#0d1410", "stroke-width":"1"});
+    });
+    var lv = tone[tone.length - 1][1], zc = toneZone(lv) === "severe" ? "#e2574a" : (toneZone(lv) === "watch" ? "#dba33c" : "#f2cd6b");
+    el("circle", {cx:X(tone.length - 1).toFixed(1), cy:Y(lv).toFixed(1), r:"4.2", fill:zc, stroke:"#0d1410", "stroke-width":"1.6"});
     return svg;
+  }
+  // what the tone chart says about gold: level (zone) first, then direction of change versus the 7-day average
+  function toneSignal(g){
+    var z = toneZone(g.last), tense = g.shift <= -0.5, relax = g.shift >= 0.5;
+    if (z === "severe" && !relax) return {dir:"up", ar:"▲", head:"หนุนทอง (ระดับรุนแรง" + (tense ? " และตึงเครียดขึ้น" : "") + ")",
+      sub:"Tone " + fmt(g.last, 2) + " ต่ำกว่าเส้นรุนแรง " + TONE_SEVERE.toFixed(1) + " → มีแรงซื้อทองเป็นที่หลบภัย แต่ต้องเช็กว่าดอลลาร์ น้ำมัน และ Real Yield ไม่ได้กลบ"};
+    if (z === "severe" && relax) return {dir:"flat", ar:"◆", head:"รุนแรงแต่เริ่มคลาย",
+      sub:"Tone ยังต่ำกว่า " + TONE_SEVERE.toFixed(1) + " แต่ดีขึ้น " + sign(g.shift, 2) + " จากค่าเฉลี่ย 7 วัน — แรงหนุนทองอาจเริ่มลดลง"};
+    if (z === "watch") return {dir:tense ? "up" : "flat", ar:tense ? "▲" : "◆", head:tense ? "หนุนทองเล็กน้อย (เฝ้าระวัง ตึงเครียดขึ้น)" : "เฝ้าระวัง ยังไม่ชัด",
+      sub:"Tone " + fmt(g.last, 2) + " อยู่ระหว่างเส้นเฝ้าระวัง " + TONE_WATCH.toFixed(1) + " และรุนแรง " + TONE_SEVERE.toFixed(1)};
+    if (relax) return {dir:"down", ar:"▼", head:"กดทองเล็กน้อย (ข่าวผ่อนคลาย)",
+      sub:"Tone " + fmt(g.last, 2) + " สูงกว่า " + TONE_WATCH.toFixed(1) + " และดีขึ้น " + sign(g.shift, 2) + " — ค่าความเสี่ยงที่เคยบวกในราคาทองอาจคลาย"};
+    return {dir:"flat", ar:"◆", head:"ยังไม่หนุนทอง (ระดับปกติ)", sub:"Tone " + fmt(g.last, 2) + " สูงกว่าเส้นเฝ้าระวัง " + TONE_WATCH.toFixed(1)};
+  }
+
+  // headline -> first-pass reading for gold, from keywords only (not a forecast)
+  var HL_UP = /(airstrike|air strike|\bstrik(e|es|ing)\b|missile|\battack|invasion|\binvad|\bwar\b|bomb|\bkills?\b|killed|clash|escalat|\bthreat|tension|sanction|blockade|hormuz|houthi|drone|retaliat|mobili[sz]|nuclear|\bcoup\b|hostage|shell(ing|ed)|casualt)/i;
+  var HL_DOWN = /(ceasefire|cease-fire|truce|peace|negotiat|\btalks?\b|\bdeal\b|de-escalat|withdraw|agreement|reopen|lifts? sanctions|stand ?down|armistice)/i;
+  function headlineBias(title){
+    var up = HL_UP.test(title), dn = HL_DOWN.test(title);
+    if (up && dn) return {dir:"mix", ar:"↕", lbl:"ผสม", why:"มีทั้งคำตึงเครียดและคำผ่อนคลาย"};
+    if (up) return {dir:"up", ar:"▲", lbl:"ทองขึ้น", why:"ตึงเครียดขึ้น → หลบภัย"};
+    if (dn) return {dir:"down", ar:"▼", lbl:"ทองลง", why:"ผ่อนคลาย → ความเสี่ยงลด"};
+    return {dir:"flat", ar:"–", lbl:"เป็นกลาง", why:"ไม่เข้าเกณฑ์คำสำคัญ"};
   }
 
   function buildGeo(){
@@ -3947,6 +4013,17 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       tc.appendChild(toneSpark(gd.tone));
       var g = an.g;
       if (g){
+        var ts = toneSignal(g);
+        var pill = elx("div", "tone-sig " + ts.dir);
+        pill.appendChild(elx("div", "ar", ts.ar));
+        var pb = elx("div"); pb.appendChild(elx("strong", null, ts.head)); pb.appendChild(elx("span", null, ts.sub));
+        pill.appendChild(pb); tc.appendChild(pill);
+        var key = elx("div", "tone-key");
+        [["#e2574a", "ต่ำกว่า −3.0 = รุนแรง ▲ หนุนทอง"], ["#dba33c", "−3.0 ถึง −2.5 = เฝ้าระวัง"], ["#7e9387", "สูงกว่า −2.5 = ปกติ · ดีขึ้นเร็ว ▼ กดทอง"]].forEach(function(k){
+          var it = elx("span"); var sw = elx("i"); sw.style.background = k[0]; it.appendChild(sw); it.appendChild(document.createTextNode(k[1])); key.appendChild(it);
+        });
+        tc.appendChild(key);
+        tc.appendChild(elx("p", "note", "เส้นระดับ −2.5 และ −3.0 เป็นเกณฑ์ตามหลักประสบการณ์ของหน้านี้ ไม่ใช่มาตรฐานของ GDELT · เป็นสัญญาณประกอบ ต้องดูควบคู่ 4 ช่องทางส่งผ่านด้านล่าง"));
         tc.appendChild(elx("p", "note", "Tone ล่าสุด " + fmt(g.last, 2) + " เทียบค่าเฉลี่ย 7 วัน " + fmt(g.avg, 2) + " (" + sign(g.shift, 2) + ") · "
           + (g.shift <= -0.5 ? "ข่าวตึงเครียดขึ้น" : (g.shift >= 0.5 ? "ข่าวผ่อนคลายลง" : "ใกล้เคียงปกติ"))
           + " · Tone ต่ำกว่า −2.5 อยู่ " + g.lowDays + " จาก " + g.n + " วัน"));
@@ -3964,12 +4041,20 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       gd.headlines.slice(0, 8).forEach(function(a){
         var node = a.url ? elx("a", "headline") : elx("div", "headline");
         if (a.url){ node.href = a.url; node.target = "_blank"; node.rel = "noopener noreferrer"; }
-        node.appendChild(elx("b", null, a.title));
+        var hb = headlineBias(a.title);
+        var row = elx("div", "hl-row");
+        var bd = elx("i", "hl-dir " + hb.dir); bd.appendChild(elx("b", null, hb.ar)); bd.appendChild(document.createTextNode(hb.lbl));
+        bd.title = hb.why; row.appendChild(bd);
+        var body = elx("div", "hl-body");
+        body.appendChild(elx("b", null, a.title));
         var sd = a.seen && a.seen.length >= 13
           ? a.seen.slice(6, 8) + "/" + a.seen.slice(4, 6) + " " + a.seen.slice(9, 11) + ":" + a.seen.slice(11, 13) + " UTC" : "";
-        node.appendChild(elx("span", null, a.domain + (sd ? " · " + sd : "") + (a.country ? " · " + a.country : "")));
+        body.appendChild(elx("span", null, a.domain + (sd ? " · " + sd : "") + (a.country ? " · " + a.country : "")));
+        body.appendChild(elx("span", "hl-why", hb.why));
+        row.appendChild(body); node.appendChild(row);
         hc.appendChild(node);
       });
+      hc.appendChild(elx("p", "note", "ลูกศรเขียว ▲ = ข่าวตึงเครียดขึ้น มักหนุนทอง · ลูกศรแดง ▼ = ข่าวผ่อนคลาย มักกดทอง · ↕ = ผสม · – = เป็นกลาง อ่านจากคำสำคัญในพาดหัวเท่านั้น เป็นการอ่านเบื้องต้น ไม่ใช่การพยากรณ์ ข่าวสงครามที่ดันน้ำมันและดอลลาร์ขึ้นแรงอาจกลบแรงหนุนทองได้ ต้องเช็ก 4 ช่องทางส่งผ่านด้านล่างก่อนตัดสินใจ"));
       hc.appendChild(elx("p", "note", "ข้อความจากเว็บภายนอก เปิดลิงก์ในแท็บใหม่ ตรวจสอบจากแหล่งต้นทางก่อนเชื่อ"));
     }
 
