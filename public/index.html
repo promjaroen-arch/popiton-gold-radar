@@ -147,6 +147,35 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
 }
 @media (max-width:360px){ .rail-live .pill{font-size:11px} .tab{padding:9px 12px} }
 
+
+/* ---------- market-consensus banner on each event card ---------- */
+.cons-box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px;padding:12px 14px;border-radius:12px;border:1px solid;position:relative;overflow:hidden}
+.cons-box .cb-l{min-width:0}
+.cons-box small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--fg-dim)}
+.cons-box .cb-num{display:block;font:700 30px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;margin:2px 0}
+.cons-box .cb-num i{font-style:normal;font-size:15px;font-weight:600;margin-left:4px;opacity:.85}
+.cons-box em{display:block;font-style:normal;font-size:12px;color:var(--fg-dim);line-height:1.45}
+.cons-box .cb-r{flex:none;text-align:center;min-width:92px}
+.cons-box .cb-arw{font:700 46px/1 var(--font-display);display:block}
+.cons-box .cb-t{font:700 12.5px/1.3 var(--font-display);margin-top:2px}
+.cons-box.up{border-color:#1f7a52;background:linear-gradient(135deg,#0f2a1e,#0b1a13);color:var(--bull)}
+.cons-box.down{border-color:#8a342b;background:linear-gradient(135deg,#2b1310,#1a0d0b);color:var(--bear)}
+.cons-box.mid{border-color:#6a5420;background:linear-gradient(135deg,#2a2010,#1a150b);color:var(--warn)}
+.cons-box.none{border-color:var(--line);background:var(--surface-2);color:var(--fg-dim)}
+.cons-box .cb-why{font-size:11.5px;color:var(--fg-dim);margin:-6px 0 12px;line-height:1.5}
+.ev-in input.auto{color:var(--gold-bright);border-color:var(--gold-dim)}
+@media (prefers-reduced-motion:no-preference){
+  .cons-box.up,.cons-box.down{animation:consGlow 2.2s ease-in-out infinite}
+  .cons-box.up .cb-arw{animation:arwUp 1.3s ease-in-out infinite}
+  .cons-box.down .cb-arw{animation:arwDown 1.3s ease-in-out infinite}
+  .cons-box.mid .cb-arw{animation:arwSpin 3.2s ease-in-out infinite}
+  @keyframes consGlow{0%,100%{box-shadow:0 0 0 0 rgba(120,200,160,0)}50%{box-shadow:0 0 18px 1px currentColor}}
+  @keyframes arwUp{0%,100%{transform:translateY(3px)}50%{transform:translateY(-4px)}}
+  @keyframes arwDown{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+  @keyframes arwSpin{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}
+}
+@media (max-width:420px){.cons-box .cb-num{font-size:26px}.cons-box .cb-arw{font-size:40px}.cons-box .cb-r{min-width:78px}}
+
 /* ---------- rail live strip ---------- */
 .rail-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-right:auto}
 .rl-price{font-family:var(--font-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -2801,6 +2830,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       when.appendChild(w1); when.appendChild(w2); root.appendChild(when);
       var cd = document.createElement("div"); root.appendChild(cd);
 
+      var cbox = document.createElement("div"); cbox.className = "cons-box none"; cbox.hidden = true; root.appendChild(cbox);
       var rows = document.createElement("div"); rows.className = "ev-rows";
       function mkRow(label){
         var r = document.createElement("div"); r.className = "ev-row";
@@ -2865,6 +2895,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
       fIn.addEventListener("change", function(){
         var v = parseFloat(fIn.value.replace(/,/g,""));
+        if (isFinite(v)) delete fIn.dataset.cleared; else fIn.dataset.cleared = "1";
         saveEv(ev.id, isFinite(v) ? {forecast: v, forecastAt: Date.now()}
                                   : {forecast: null, forecastAt: null});
       });
@@ -2881,7 +2912,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         saveEv(ev.id, {preGold: g, preGoldAt: Date.now()});
       });
 
-      evNodes[ev.id] = {root:root, nx:nx, cd:cd, inner:inner, w1:w1, w2:w2, prevV:prevV, baseV:baseV, consV:consV, csrc:csrc, lean:lean,
+      evNodes[ev.id] = {root:root, nx:nx, cd:cd, inner:inner, w1:w1, w2:w2, prevV:prevV, baseV:baseV, consV:consV, csrc:csrc, lean:lean, cbox:cbox,
                         fIn:fIn, aIn:aIn, dIn:dIn, scn:scn, out:out, pre:pre};
       host.appendChild(root);
     });
@@ -2926,6 +2957,45 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       if (t < bt){ bt = t; best = EVENTS[i].id; }
     }
     return best;
+  }
+
+  // The market's expected number, shown big and coloured by what it implies for gold, with an animated arrow.
+  // Direction = (expected value - previous value) read through the event's gold sign, plus the market-implied lean when we have one.
+  function renderConsBox(N, ev, D, ctx, bc, ln){
+    var box = N.cbox; if (!box) return;
+    var userF = !(D.forecast === undefined || D.forecast === null);
+    var fc = userF ? D.forecast : (bc ? bc.v : null);
+    if (fc === null){ box.hidden = true; return; }
+    box.hidden = false;
+    var ff = ev.id === "fomc" ? null : ffFor(ev.id);
+    var prev = ff ? parseFF(ff.previous) : null;
+    if (prev === null && ctx.latest !== undefined && ctx.latest !== null) prev = ctx.latest;
+    var diff = prev === null ? null : fc - prev;
+    var imp = diff === null ? null : (diff / ev.scale) * ev.goldSign;
+    var fDir = imp === null ? null : (Math.abs(imp) >= 0.3 ? (imp > 0 ? 1 : -1) : 0);
+    var lDir = ln ? ln.d : null;
+    var total = (fDir === null && lDir === null) ? null : ((fDir || 0) + (lDir || 0));
+    var cls2 = total === null ? "none" : (total > 0 ? "up" : (total < 0 ? "down" : "mid"));
+    box.className = "cons-box " + cls2;
+    box.textContent = "";
+    var L = elx("div", "cb-l");
+    L.appendChild(elx("small", null, (userF ? "คุณคาดการณ์" : "ตลาดคาดการณ์") + (userF ? "" : " · " + (bc.kind === "ff" ? "ForexFactory" : "Consensus")) ));
+    var num2 = elx("strong", "cb-num", fmt(fc, ev.unit === "K" ? 0 : 2)); num2.appendChild(elx("i", null, ev.unit));
+    L.appendChild(num2);
+    L.appendChild(elx("em", null, diff === null ? "ยังไม่มีค่าก่อนหน้าให้เทียบ"
+      : "ก่อนหน้า " + fmt(prev, ev.unit === "K" ? 0 : 2) + " " + ev.unit + " → " + (Math.abs(diff) < 1e-9 ? "เท่าเดิม" : (diff > 0 ? "สูงขึ้น " : "ต่ำลง ") + fmt(Math.abs(diff), ev.unit === "K" ? 0 : 2) + " " + ev.unit)));
+    box.appendChild(L);
+    var R = elx("div", "cb-r");
+    R.appendChild(elx("span", "cb-arw", total === null ? "–" : (total > 0 ? "\u25B2" : (total < 0 ? "\u25BC" : "\u25C6"))));
+    R.appendChild(elx("div", "cb-t", total === null ? "ยังไม่พอคำนวณทิศ" : (total > 0 ? "ทองเอียงขึ้น" : (total < 0 ? "ทองเอียงลง" : "ยังไม่ชัด / ผสม"))));
+    box.appendChild(R);
+    var why = [];
+    if (fDir !== null) why.push("ค่าคาด" + (fDir === 0 ? "ใกล้ค่าก่อนหน้า" : ((diff > 0) ? "สูงกว่าค่าก่อนหน้า" : "ต่ำกว่าค่าก่อนหน้า")) + " → " + (fDir > 0 ? "เอียงหนุนทอง" : (fDir < 0 ? "เอียงกดทอง" : "ไม่ชี้ทิศ")));
+    if (ln) why.push(ln.t);
+    var whyEl = N.cwhy;
+    if (!whyEl){ whyEl = elx("div", "cb-why"); N.cwhy = whyEl; box.parentNode.insertBefore(whyEl, box.nextSibling); }
+    whyEl.textContent = why.length ? "เหตุผล: " + why.join(" · ") + " (แนวโน้มก่อนข่าว ไม่ใช่การรับประกันผล)" : "";
+    whyEl.hidden = !why.length;
   }
 
   function updateEvents(){
@@ -3000,9 +3070,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
       // keep inputs in sync without stealing what the user is typing
       if (document.activeElement !== N.fIn){
-        var fv = (D.forecast === undefined || D.forecast === null) ? "" : String(D.forecast);
+        var userF = !(D.forecast === undefined || D.forecast === null);
+        var fv = userF ? String(D.forecast) : ((bc && !N.fIn.dataset.cleared) ? String(bc.v) : "");
         if (N.fIn.value !== fv) N.fIn.value = fv;
+        N.fIn.classList.toggle("auto", !userF && fv !== "");
+        N.fIn.title = (!userF && fv !== "") ? "ค่าตลาดคาดการณ์ (" + (bc.kind === "ff" ? "ForexFactory" : "Consensus ที่บันทึกไว้") + ") — พิมพ์ทับเพื่อใช้ค่าของคุณ" : "";
       }
+      renderConsBox(N, ev, D, ctx, bc, ln);
       if (document.activeElement !== N.aIn){
         var av = (D.actual === undefined || D.actual === null) ? "" : String(D.actual);
         if (N.aIn.value !== av) N.aIn.value = av;
