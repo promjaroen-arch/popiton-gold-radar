@@ -3,5 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Popiton Gold Radar: gold direction dashboard (static page + small serverless data proxy)",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
 }

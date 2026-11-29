@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gold Radar">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cfa33c'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23070a08'%3EP%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cfa33c'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23070a08'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
 <title>Popiton Gold Radar</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -189,6 +190,8 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
 .q-row .q-note{font-size:11.5px;color:var(--fg-dim);line-height:1.5}
 .quota-bar .q-foot{margin-top:6px;font-size:11.5px;color:var(--fg-dim);line-height:1.55}
 @media (max-width:520px){.q-row{grid-template-columns:auto 1fr}.q-row .q-note{grid-column:1/-1}.q-row .q-time{font-size:20px;justify-self:end}}
+#push-btn{white-space:nowrap}
+@media (max-width:620px){#push-btn{grid-column:1/-1;grid-row:3;justify-self:start;min-height:40px}}
 /* ---------- rail live strip ---------- */
 .rail-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-right:auto}
 .rl-price{font-family:var(--font-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -774,6 +777,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <span class="lbl" id="sound-lbl">เปิดเสียงเตือน</span>
     </button>
     <button class="btn" id="refresh" type="button">รีเฟรช</button>
+    <button class="btn" id="push-btn" type="button" hidden title="รับการแจ้งเตือนเข้าโทรศัพท์แม้ปิดหน้าเว็บ">แจ้งเตือนมือถือ</button>
   </div>
   <div class="wrap">
     <div class="tabs" role="tablist" id="tabs">
@@ -4679,5 +4683,6 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   }
 })();
 </script>
+<script src="push.js" defer></script>
 </body>
 </html>

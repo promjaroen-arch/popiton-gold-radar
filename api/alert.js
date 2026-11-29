@@ -5,6 +5,7 @@
 const crypto = require("crypto");
 const { send, getText } = require("../lib/send");
 const L = require("../lib/alertlib");
+const P = require("../lib/push");
 
 function authorized(req) {
   const secret = process.env.ALERT_SECRET;
@@ -44,12 +45,19 @@ async function linePush(text, retryKey) {
   return { ok: r.ok, status: r.status, text: (await r.text()).slice(0, 200) };
 }
 
+function pushPayload(g, text, now) {
+  const mins = Math.round((g.tMs - now) / 60000);
+  const lines = text.split("\n").filter(l => /คาดการณ์ทองวันนี้|^• /.test(l)).slice(0, 4);
+  return { title: "⏰ ข่าวสหรัฐอีกประมาณ " + mins + " นาที", body: lines.join("\n") || "เปิดดูคาดการณ์ทองในแอป", tag: "gold-" + g.tMs, url: "/#events" };
+}
+
 module.exports = async (req, res) => {
   if (!authorized(req)) return send(res, 401, { error: "unauthorized" });
   try {
     if (req.query.test) {
       const r = await linePush("✅ ทดสอบระบบแจ้งเตือน Popiton Gold Radar — ถ้าเห็นข้อความนี้ แปลว่าบอทส่งเข้ากลุ่มได้แล้ว");
-      return send(res, r.ok ? 200 : 502, { test: true, line: r });
+      const p = await P.sendAll({ title: "Gold Radar ทดสอบ", body: "ถ้าเห็นข้อความนี้ การแจ้งเตือนเข้ามือถือทำงานแล้ว", tag: "gold-test", url: "/#events" });
+      return send(res, r.ok ? 200 : 502, { test: true, line: r, push: p });
     }
     const dry = !!req.query.dry;
     const now = dry && req.query.at ? Number(req.query.at) : Date.now();
@@ -66,7 +74,9 @@ module.exports = async (req, res) => {
       const text = L.buildMessage(g, fred, price, now);
       if (dry) { out.push({ tMs: g.tMs, text }); continue; }
       const r = await linePush(text, L.retryKey(g));
-      out.push({ tMs: g.tMs, status: r.status, result: r.status === 409 ? "already sent" : (r.ok ? "sent" : "failed: " + r.text) });
+      // phone push: only the first time this release is seen, so the 5-minute job never repeats it
+      const pushRes = (await P.once("push:" + L.retryKey(g))) ? await P.sendAll(pushPayload(g, text, now)) : null;
+      out.push({ tMs: g.tMs, status: r.status, result: r.status === 409 ? "already sent" : (r.ok ? "sent" : "failed: " + r.text), push: pushRes });
     }
     send(res, 200, { due: groups.length, dry, out });
   } catch (e) {
