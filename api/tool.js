@@ -2,9 +2,12 @@
 // GET /api/tool?srv=FMP|Twelve%20Data&tool=...&input={json}
 const { send, getText } = require("../lib/send");
 
+// connector endpoint name -> [FMP stable path, CDN cache seconds]
 const FMP_ENDPOINTS = {
-  "index-quote": 90, "commodities-quote": 90, "treasury-rates": 10800, "economics-indicators": 10800,
-  "commodities-historical-price-eod-light": 21600, "index-historical-price-eod-light": 21600
+  "index-quote": ["quote", 90], "commodities-quote": ["quote", 90],
+  "treasury-rates": ["treasury-rates", 10800], "economics-indicators": ["economic-indicators", 10800],
+  "commodities-historical-price-eod-light": ["historical-price-eod/light", 21600],
+  "index-historical-price-eod-light": ["historical-price-eod/light", 21600]
 };
 const TD_INTERVALS = new Set(["1min", "5min", "15min", "30min", "1h", "4h", "1day"]);
 const SYMBOL = /^[A-Za-z0-9\/.^\-]{1,24}$/;
@@ -26,13 +29,13 @@ async function fmp(input) {
   if (input.from_date) { if (!DAY.test(input.from_date)) return { status: 400, body: { error: { code: "bad_request", message: "bad date" } } }; q.set("from", input.from_date); }
   if (input.to_date)   { if (!DAY.test(input.to_date)) return { status: 400, body: { error: { code: "bad_request", message: "bad date" } } }; q.set("to", input.to_date); }
   q.set("apikey", key);
-  const r = await getText(`https://financialmodelingprep.com/stable/${ep}?${q}`);
+  const r = await getText(`https://financialmodelingprep.com/stable/${FMP_ENDPOINTS[ep][0]}?${q}`);
   let j = null; try { j = JSON.parse(r.text); } catch (e) {}
   if (!r.ok || j === null || (j && !Array.isArray(j) && (j["Error Message"] || j.message))) {
     const msg = "HTTP " + r.status + " · " + ((j && (j["Error Message"] || j.message)) || r.text.slice(0, 160) || "(empty body)");
     return { status: 502, body: { error: { code: "tool_error", message: String(msg).replace(key, "***") } } };
   }
-  return { status: 200, ttl: FMP_ENDPOINTS[ep], body: { payload: j } };
+  return { status: 200, ttl: FMP_ENDPOINTS[ep][1], body: { payload: j } };
 }
 
 async function td(tool, input) {
