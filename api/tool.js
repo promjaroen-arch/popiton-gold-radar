@@ -1,6 +1,7 @@
 // Server-side data proxy for the dashboard. API keys stay in environment variables.
 // GET /api/tool?srv=FMP|Twelve%20Data&tool=...&input={json}
 const { send, getText } = require("../lib/send");
+const { withKeys, isQuota } = require("../lib/keys");
 
 // connector endpoint name -> [FMP stable path, CDN cache seconds]
 const FMP_ENDPOINTS = {
@@ -16,7 +17,6 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // last good answer per request, kept in this function instance: served (marked stale) if the provider says the quota is spent
 const MEM = new Map(), MEM_ERR = new Map();
-const QUOTA = /rate limit|limit reach|quota|too many request|exceeded|credits/i;
 function marketClosed(now = Date.now()) {          // gold/FX: closed from Fri 22:00 UTC to Sun 23:00 UTC
   const d = new Date(now), day = d.getUTCDay(), h = d.getUTCHours();
   return (day === 6) || (day === 5 && h >= 22) || (day === 0 && h < 23);
@@ -25,9 +25,7 @@ function semi(rows, cols) {
   return [cols.join(";")].concat(rows.map(r => cols.map(c => (r[c] === undefined || r[c] === null ? "" : String(r[c]))).join(";"))).join("\n");
 }
 
-async function fmp(input) {
-  const key = process.env.FMP_API_KEY;
-  if (!key) return { status: 503, body: { error: { code: "tool_error", message: "เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า FMP_API_KEY" } } };
+async function fmp(input, key) {
   const ep = String(input.endpoint || "");
   if (!(ep in FMP_ENDPOINTS)) return { status: 400, body: { error: { code: "bad_request", message: "endpoint not allowed" } } };
   const q = new URLSearchParams();
@@ -45,9 +43,7 @@ async function fmp(input) {
   return { status: 200, ttl: FMP_ENDPOINTS[ep][1], body: { payload: j } };
 }
 
-async function td(tool, input) {
-  const key = process.env.TWELVEDATA_API_KEY;
-  if (!key) return { status: 503, body: { error: { code: "tool_error", message: "เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า TWELVEDATA_API_KEY" } } };
+async function td(tool, input, key) {
   const symbol = String(input.symbol || "");
   if (!SYMBOL.test(symbol)) return { status: 400, body: { error: { code: "bad_request", message: "bad symbol" } } };
   const q = new URLSearchParams({ symbol, apikey: key });
@@ -76,9 +72,7 @@ async function cached(key, fn) {
   const err = MEM_ERR.get(key);
   if (err && Date.now() - err.at < 300000) return err.out;               // do not hammer a provider that just refused us
   const out = await fn();
-  const msg = out.body && out.body.error && out.body.error.message;
-  const quotaErr = (out.status !== 200 && QUOTA.test(String(msg || ""))) ||
-                   (out.status === 200 && typeof (out.body && out.body.payload) === "string" && /^Error:/.test(out.body.payload) && QUOTA.test(out.body.payload));
+  const quotaErr = isQuota(out);
   if (out.status === 200 && !quotaErr && out.body && out.body.payload !== undefined && !/^Error:/.test(String(out.body.payload))) {
     MEM.set(key, { at: Date.now(), payload: out.body.payload });
     return out;
@@ -99,8 +93,8 @@ module.exports = async (req, res) => {
     if (!input || typeof input !== "object") input = {};
     let out;
     const key = srv + "|" + tool + "|" + JSON.stringify(input);
-    if (srv === "FMP") out = await cached(key, () => fmp(input));
-    else if (srv === "Twelve Data") out = await cached(key, () => td(tool, input));
+    if (srv === "FMP") out = await cached(key, () => withKeys("FMP", k => fmp(input, k)));
+    else if (srv === "Twelve Data") out = await cached(key, () => withKeys("TWELVEDATA", k => td(tool, input, k)));
     else out = { status: 400, body: { error: { code: "bad_request", message: "unknown source" } } };
     send(res, out.status, out.body, out.ttl);
   } catch (e) {

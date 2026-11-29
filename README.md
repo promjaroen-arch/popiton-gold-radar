@@ -40,3 +40,8 @@ node scripts/smoke.js
 
 Vercel env: `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `LINE_TO` (group ID), `ALERT_SECRET` (random string).
 GitHub secret: `ALERT_SECRET` (same value). Test: `node scripts/alert-test.js` (mocked), or `/api/alert?test=1` with the secret.
+
+## More than one API key (quota fallback)
+`lib/keys.js` tries keys in order and parks a key for ~10 minutes (65 s for per-minute limits) when the provider says its quota is spent.
+Add extra keys as Vercel env vars: `FMP_API_KEY_2` … `FMP_API_KEY_9` and `TWELVEDATA_API_KEY_2` … `_9`, or one comma-separated
+`FMP_API_KEYS` / `TWELVEDATA_API_KEYS`. Redeploy after adding. Test: `node scripts/keys-test.js`.

@@ -23,10 +23,15 @@ async function fredSeries(id, keep = 40) {
   } catch (e) { return null; }
 }
 async function goldPrice() {
-  const key = process.env.TWELVEDATA_API_KEY; if (!key) return null;
+  const { withKeys } = require("../lib/keys");
   try {
-    const r = await getText(`https://api.twelvedata.com/quote?symbol=XAU%2FUSD&apikey=${key}`, 8000);
-    const j = JSON.parse(r.text); const c = parseFloat(j.close);
+    const out = await withKeys("TWELVEDATA", async key => {
+      const r = await getText(`https://api.twelvedata.com/quote?symbol=XAU%2FUSD&apikey=${key}`, 8000);
+      const j = JSON.parse(r.text);
+      if (j.status === "error") return { status: 200, body: { payload: "Error: " + String(j.message || "") } };
+      return { status: 200, body: { payload: String(parseFloat(j.close)) } };
+    });
+    const c = parseFloat(out && out.body && out.body.payload);
     return isFinite(c) ? c.toFixed(2) : null;
   } catch (e) { return null; }
 }
