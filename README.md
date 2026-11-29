@@ -31,3 +31,12 @@ node scripts/smoke.js
 ## Updating the release history
 `public/data/releases.json` is a hand-curated snapshot (forecast/actual sourced from the web, gold prices from Twelve Data
 15-min bars). Rebuild with `scripts/build_releases.py` after adding rounds, then commit.
+
+## LINE pre-release alert
+`api/alert.js` is called every 5 minutes (`.github/workflows/gold-radar-alert.yml`). When a high-impact USD release is
+45–65 minutes away it pushes one LINE message: forecast vs previous, a lean for gold (▲/▼/◆) and the
+"above / below forecast" scenarios. LINE's `X-Line-Retry-Key` (derived from the event) keeps each release to one message.
+`api/line-webhook.js` replies with the group ID when someone types `id` in the group.
+
+Vercel env: `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `LINE_TO` (group ID), `ALERT_SECRET` (random string).
+GitHub secret: `ALERT_SECRET` (same value). Test: `node scripts/alert-test.js` (mocked), or `/api/alert?test=1` with the secret.
