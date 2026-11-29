@@ -1,5 +1,17 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a08">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Popiton Gold Radar — ประเมินทิศทางทองคำจากข่าวและตัวเลขเศรษฐกิจ พร้อมที่มาและเวลาของทุกตัวเลข">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Radar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cfa33c'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23070a08'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cfa33c'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23070a08'%3EP%3C/text%3E%3C/svg%3E">
 <title>Popiton Gold Radar</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: one column, stacked bands — status rail, verdict hero, factor grid, chart, lesson accordion, sources ledger. Committed dark terminal palette (TTBB brand: near-black green ground, warm gold, semantic bull/bear). */
@@ -107,6 +119,33 @@ h1,h2,h3,h4{font-family:var(--font-display);margin:0;text-wrap:balance;letter-sp
 }
 .btn:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
 .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+
+/* ---------- phone polish (<=620px): compact sticky header, finger-sized targets, no iOS zoom-on-focus ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(207,163,60,.18)}
+@media (max-width:620px){
+  .rail-in{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 8px;padding-block:8px}
+  .brand{grid-column:1;grid-row:1;margin-right:0;min-width:0}
+  .brand-txt span{display:none}
+  .sndbtn{grid-column:2;grid-row:1}
+  #refresh{grid-column:3;grid-row:1}
+  .rail-live{grid-column:1/-1;grid-row:2;margin-right:0;gap:5px 8px}
+  .rl-price{font-size:16px}
+  .tabs{padding-block:6px;gap:4px;scroll-snap-type:x proximity}
+  .tab{padding:9px 14px;min-height:40px;scroll-snap-align:start}
+  .btn,.sndbtn{min-height:40px;min-width:40px}
+  input,select,textarea{font-size:16px !important}
+  .ev-in label,.srcb,.stt,.fresh,.freq{font-size:10.5px}
+  .brand-txt b{font-size:15px}
+  .ev-in.three{grid-template-columns:1fr 1fr}
+  .ev-in.three > div:first-child{grid-column:1/-1}
+  .hist-block,.geo-card{padding:13px}
+  .ev-in input{min-height:42px}
+  .btn-sm{min-height:40px;padding:8px 14px}
+  .step select{min-height:42px}
+}
+@media (max-width:360px){ .rail-live .pill{font-size:11px} .tab{padding:9px 12px} }
 
 /* ---------- rail live strip ---------- */
 .rail-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-right:auto}
@@ -666,6 +705,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 }
 .banner b{display:block;font-family:var(--font-display);margin-bottom:3px;font-size:14px}
 </style>
+</head>
+<body>
 
 <div class="rail">
   <div class="wrap rail-in">
@@ -4311,3 +4352,5 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   }
 })();
 </script>
+</body>
+</html>
