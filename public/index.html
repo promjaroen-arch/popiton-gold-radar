@@ -176,6 +176,11 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
 }
 @media (max-width:420px){.cons-box .cb-num{font-size:26px}.cons-box .cb-arw{font-size:40px}.cons-box .cb-r{min-width:78px}}
 
+.steps4{margin:0 0 11px;padding-left:20px;display:grid;gap:7px}.steps4 li{font-size:13.5px;color:var(--fg-dim);line-height:1.65}
+.rev-line{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;line-height:1.55;color:var(--fg-dim)}
+.rev-line b{color:var(--fg)}
+.rev-line.bull{border-color:#1d5a3f;background:var(--bull-bg)}
+.rev-line.bear{border-color:#6b2b23;background:var(--bear-bg)}
 /* ---------- rail live strip ---------- */
 .rail-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-right:auto}
 .rl-price{font-family:var(--font-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -939,7 +944,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   <section>
     <div class="sec-hd">
       <h2>ความรู้พื้นฐาน — ทำไมทองถึงขึ้นหรือลง</h2>
-      <p>สรุปจากหลักสูตร TTBB Trader บทที่ 7, 8 และ 10</p>
+      <p>สรุปจากหลักสูตร TTBB Trader บทที่ 1, 2, 4, 5, 6, 7, 8 และ 10</p>
     </div>
 
     <details class="acc" open>
@@ -1090,7 +1095,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     <details class="acc">
       <summary><span class="ix">10</span>ปฏิทินเหตุการณ์ที่ต้องเฝ้า (รอบปกติ)</summary>
       <div class="acc-body">
-        <p>หน้านี้ไม่ได้ดึงปฏิทินเศรษฐกิจแบบเรียลไทม์ (แหล่งฟรีไม่เปิดให้) จึงสรุป <strong>รอบการประกาศตามปกติ</strong> ไว้ให้เทียบ — ควรยืนยันวันเวลาจริงกับปฏิทินเศรษฐกิจอีกครั้งก่อนเทรด</p>
+        <p>เวลาประกาศจริงของแต่ละข่าวดึงจากปฏิทิน ForexFactory (ดูแท็บเรดาร์ข่าว มีเวลาและสถานะความสด) ตารางนี้สรุป <strong>รอบการประกาศตามปกติ</strong> ไว้ให้เทียบ ถ้าปฏิทินยังไม่มีข่าวนั้น ควรยืนยันวันเวลาจริงกับปฏิทินเศรษฐกิจอีกครั้งก่อนเทรด</p>
         <div class="tbl-scroll"><table>
           <tr><th>เหตุการณ์</th><th>รอบปกติ</th><th>ผลต่อทอง</th></tr>
           <tr><td><strong>FOMC + Dot Plot</strong></td><td class="n">8 ครั้ง/ปี</td><td>สูงสุด — เปลี่ยนเทรนด์ได้</td></tr>
@@ -1115,6 +1120,130 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         <div class="callout warn"><p><strong>ข้อมูลรายวันและรายเดือนเป็นบริบทภาพรวมเท่านั้น</strong> ห้ามอ่านเป็นสัญญาณเข้า–ออกรายนาที ทุกตัวเลขจึงมีป้ายบอกความถี่ แหล่งที่มา และวันที่ของข้อมูลจริง (observation date) เทียบกับเวลาที่ดึง</p></div>
         <p><strong>Live</strong> คือเรียกสดตอนเปิดหน้า · <strong>Cached</strong> คือใช้แคชของรอบก่อน · <strong>Snapshot</strong> คือข้อมูลที่ Claude ดึงจากภายนอกแล้วเก็บไว้ในฐานข้อมูล มีอายุ ถ้าเกินกำหนดป้ายจะเปลี่ยนเป็น “เก่า”</p>
         <p><strong>ตัวเลขออกมาตรงคาด ไม่ได้แปลว่าไม่มีอะไรเกิดขึ้น</strong> ตลาดมักผันผวนรอบแรกแล้ว Fade กลับ และมักสนใจองค์ประกอบภายในมากกว่าตัวเลขพาดหัว เช่น Revision ของ NFP หรือ Core ของ CPI</p>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span class="ix">12</span>บทที่ 1 — ทองคำคืออะไร ทำไมจึงมีมูลค่า</summary>
+      <div class="acc-body">
+        <p>ทองคำเป็นโลหะหายาก <strong>ไม่เสื่อมสภาพ</strong> มีมูลค่าในตัวเอง และเป็นที่ยอมรับทั่วโลก จึงถูกใช้เป็นสินทรัพย์ปลอดภัย (Safe Haven)</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>ทำไมทองจึงมีมูลค่า</th><th>อะไรขับเคลื่อนราคา</th><th>บทบาทในตลาดการเงิน</th></tr>
+          <tr>
+            <td>จำนวนจำกัด (หายาก) · คงทน ไม่เป็นสนิม ไม่เสื่อมสภาพ · เป็นสินทรัพย์ปลอดภัย · ได้รับการยอมรับในระบบการเงินทั่วโลก</td>
+            <td>ค่าเงินดอลลาร์ (DXY) ดอลลาร์แข็ง มักกดทอง · อัตราดอกเบี้ย (Fed) ดอกเบี้ยสูง ทองมีแรงกดดัน · เงินเฟ้อ (CPI/PPI) เงินเฟ้อสูง ทองมักหนุน (ดูเงื่อนไขในข้อ 04) · ผลตอบแทนพันธบัตร (Bond Yield) Yield สูง ทองมักถูกกด · ความเสี่ยงเศรษฐกิจ/ภูมิรัฐศาสตร์ เช่น สงคราม วิกฤต</td>
+            <td>ป้องกันความเสี่ยงในช่วงวิกฤต · รักษามูลค่าของเงิน (ป้องกันเงินเฟ้อ) · กระจายความเสี่ยงของพอร์ตการลงทุน (Diversification)</td>
+          </tr>
+        </table></div>
+        <p><strong>สรุป:</strong> ทองคือสินทรัพย์ “ปลอดภัย มีมูลค่า และได้รับความเชื่อถือ” ซึ่งราคาจะเคลื่อนไหวตามปัจจัยเศรษฐกิจโลก ค่าเงิน ดอกเบี้ย เงินเฟ้อ และความเสี่ยงต่าง ๆ ในตลาด</p>
+        <div class="callout"><p>ทุกปัจจัยข้างบนถูกสรุปเป็น 2 แรงในข้อ 01 และถ่วงน้ำหนักในข้อ 02 เว็บนี้จึงคำนวณจากปัจจัยเหล่านี้ตรง ๆ</p></div>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span class="ix">13</span>บทที่ 2 — DXY & USD และความสัมพันธ์ผกผันกับทอง</summary>
+      <div class="acc-body">
+        <p><strong>DXY (US Dollar Index)</strong> วัดความแข็ง–อ่อนของดอลลาร์สหรัฐเทียบกับ 6 สกุลเงินหลักของโลก ส่วน <strong>USD</strong> เป็นสกุลเงินหลักของการค้าโลก และถูกมองเป็นสินทรัพย์ปลอดภัยด้วย</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>สกุลเงินในตะกร้า DXY</th><th>น้ำหนักโดยประมาณ</th></tr>
+          <tr><td>EUR ยูโร</td><td class="n">57.6%</td></tr>
+          <tr><td>JPY เยน</td><td class="n">13.6%</td></tr>
+          <tr><td>GBP ปอนด์</td><td class="n">11.9%</td></tr>
+          <tr><td>CAD ดอลลาร์แคนาดา</td><td class="n">9.1%</td></tr>
+          <tr><td>SEK โครนาสวีเดน</td><td class="n">4.2%</td></tr>
+          <tr><td>CHF ฟรังก์สวิส</td><td class="n">3.6%</td></tr>
+        </table></div>
+        <p>ยูโรกับเยนรวมกัน 71.2% เว็บนี้จึงใช้ตะกร้า EUR/USD + USD/JPY แทน DXY นอกเวลาทำการของตลาดสหรัฐ (ดูหน้า “ที่มา”)</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>เมื่อ</th><th>ทองมัก</th></tr>
+          <tr><td>DXY / USD แข็งค่า ↑</td><td><strong class="down">ปรับตัวลง ↓</strong></td></tr>
+          <tr><td>DXY / USD อ่อนค่า ↓</td><td><strong class="up">ปรับตัวขึ้น ↑</strong></td></tr>
+        </table></div>
+        <p><strong>ปัจจัยที่ทำให้ DXY / USD แข็งหรืออ่อน:</strong> นโยบายดอกเบี้ยของ Fed (ขึ้นดอกเบี้ย = USD แข็ง) · ตัวเลขเศรษฐกิจสหรัฐ เช่น CPI, PPI, NFP (แข็งแกร่ง = USD แข็ง) · ผลตอบแทนพันธบัตร US10Y (Yield สูง = USD แข็ง) · ความเสี่ยงทั่วโลก (เกิดวิกฤต = USD แข็งในฐานะ Safe Haven)</p>
+        <div class="callout warn"><p>เป็นความสัมพันธ์ “โดยทั่วไป” ไม่ใช่กฎตายตัว ช่วงวิกฤตที่คนหนีเข้าสินทรัพย์ปลอดภัย ทั้งทองและดอลลาร์อาจขึ้นพร้อมกันได้</p></div>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span class="ix">14</span>บทที่ 4 — Federal Reserve และเครื่องมือของ Fed</summary>
+      <div class="acc-body">
+        <div class="callout warn"><p>บทที่ 4 ในรูปที่ได้รับอ่านเนื้อหาไม่ชัด สรุปข้อนี้อิงหัวข้อที่เห็นในรูปและความรู้ทั่วไป ควรเทียบกับสไลด์ต้นฉบับก่อนใช้เป็นหลักสูตร</p></div>
+        <p><strong>Fed (Federal Reserve)</strong> คือธนาคารกลางสหรัฐ ทำหน้าที่กำหนดนโยบายการเงินของประเทศ เป้าหมายตามกฎหมายคือ <strong>การจ้างงานสูงสุด</strong> และ <strong>ราคาที่มีเสถียรภาพ</strong> (เงินเฟ้อเป้าหมายราว 2%)</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>เครื่องมือ</th><th>คืออะไร</th></tr>
+          <tr><td><strong>Fed Funds Rate</strong></td><td>อัตราดอกเบี้ยนโยบาย เครื่องมือหลักที่ตลาดจับตา</td></tr>
+          <tr><td><strong>QE / QT</strong></td><td>QE = ซื้อพันธบัตรเพิ่มสภาพคล่อง · QT = ลดงบดุล ดึงสภาพคล่องออก</td></tr>
+          <tr><td><strong>Forward Guidance</strong></td><td>การส่งสัญญาณล่วงหน้าถึงทิศทางนโยบาย ซึ่งทำให้ตลาดปรับตัวก่อนการตัดสินใจจริง</td></tr>
+        </table></div>
+        <div class="tbl-scroll"><table>
+          <tr><th>เมื่อ Fed เปลี่ยนนโยบาย</th><th>ผลต่อ Yield / ดอลลาร์</th><th>ผลต่อทอง</th></tr>
+          <tr><td><strong>ขึ้นดอกเบี้ย / ท่าทีเข้มงวด (Hawkish)</strong></td><td>Bond Yield และดอลลาร์มักปรับสูงขึ้น</td><td><strong class="down">มักกดทอง</strong></td></tr>
+          <tr><td><strong>ลดดอกเบี้ย / ท่าทีผ่อนคลาย (Dovish)</strong></td><td>Bond Yield และดอลลาร์มักอ่อนลง</td><td><strong class="up">มักหนุนทอง</strong></td></tr>
+        </table></div>
+        <p><strong>เหตุการณ์ที่ต้องติดตาม:</strong> การประชุม FOMC (ปีละ 8 ครั้ง) · Dot Plot (ภาพคาดการณ์ดอกเบี้ยของกรรมการ) · ถ้อยแถลงของประธาน Fed · ข้อมูลเศรษฐกิจที่ Fed ใช้ประกอบ เช่น CPI, PPI, NFP, GDP</p>
+        <div class="callout"><p>ตลาดเทรด “ความคาดหวัง” ไม่ใช่การตัดสินใจอย่างเดียว ดูการ์ด FOMC ในแท็บเรดาร์ข่าว และเกณฑ์ Fade ในข้อ 04</p></div>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span class="ix">15</span>บทที่ 5 — เงินเฟ้อ: CPI, PPI และวิธีอ่านตัวเลข</summary>
+      <div class="acc-body">
+        <p><strong>เงินเฟ้อ</strong> คือภาวะที่ระดับราคาสินค้าและบริการโดยรวมเพิ่มขึ้นต่อเนื่อง ทำให้เงินจำนวนเดิมซื้อของได้น้อยลง</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>ตัวชี้วัด</th><th>วัดอะไร</th></tr>
+          <tr><td><strong>CPI</strong> — ราคาที่ผู้บริโภคจ่าย</td><td>การเปลี่ยนแปลงราคาตะกร้าสินค้าและบริการที่ครัวเรือนซื้อ เช่น อาหาร ค่าเช่า พลังงาน การเดินทาง ค่ารักษาพยาบาล</td></tr>
+          <tr><td><strong>PPI</strong> — ราคาที่ผู้ผลิตได้รับ</td><td>การเปลี่ยนแปลงราคาขายที่ผู้ผลิตในประเทศได้รับ สะท้อนแรงกดดันด้านต้นทุน <strong>แต่ไม่ได้แปลว่าจะส่งผ่านไป CPI เสมอไป</strong></td></tr>
+          <tr><td><strong>PCE</strong></td><td>มาตรวัดเงินเฟ้อที่ Fed ใช้เป็นหลักในการกำหนดเป้าหมายระยะยาว แต่ยังติดตาม CPI และ PPI ด้วย</td></tr>
+        </table></div>
+        <div class="tbl-scroll"><table>
+          <tr><th>ศัพท์ที่เจอบนปฏิทิน</th><th>ความหมาย</th></tr>
+          <tr><td><strong>Headline</strong></td><td>รวมหมวดอาหารและพลังงาน</td></tr>
+          <tr><td><strong>Core</strong></td><td>ไม่รวมอาหารและพลังงาน สะท้อนเงินเฟ้อพื้นฐาน</td></tr>
+          <tr><td><strong>MoM</strong></td><td>เทียบเดือนก่อน (Month on Month)</td></tr>
+          <tr><td><strong>YoY</strong></td><td>เทียบปีก่อน (Year on Year)</td></tr>
+        </table></div>
+        <div class="tbl-scroll"><table>
+          <tr><th>ผลที่ออกมา</th><th>ความหมาย</th><th>ผลต่อทอง</th></tr>
+          <tr><td><strong class="down">Actual &gt; Forecast</strong></td><td>เงินเฟ้อสูงกว่าคาด อาจหนุนการคงดอกเบี้ย/เข้มงวด → USD และ Yield อาจแข็ง</td><td>มักกดทอง</td></tr>
+          <tr><td><strong class="up">Actual &lt; Forecast</strong></td><td>เงินเฟ้อต่ำกว่าคาด อาจหนุนการผ่อนคลาย → USD และ Yield อาจอ่อน</td><td>มักหนุนทอง</td></tr>
+        </table></div>
+        <div class="callout warn"><p>ความสัมพันธ์ไม่ใช่กฎตายตัว ปฏิกิริยาของตลาดขึ้นอยู่กับ “ความคาดหวัง” และ “รายละเอียดของตัวเลข” เช่น องค์ประกอบภายในและแนวโน้มระยะถัดไป ต้องพิจารณาร่วมกับท่าทีของ Fed ดอกเบี้ย Bond Yield และ DXY</p></div>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary><span class="ix">16</span>บทที่ 6 — อ่านข่าวเศรษฐกิจให้เป็น: ปฏิทิน ตัวเลขสำคัญ และ 4 ขั้นตอน</summary>
+      <div class="acc-body">
+        <p><strong>ข่าวเศรษฐกิจ</strong> คือข้อมูลเศรษฐกิจที่ประกาศตามกำหนด และการสื่อสารจากธนาคารกลาง (เช่น Fed) ซึ่งสะท้อนสภาพเศรษฐกิจและเปลี่ยนความคาดหวังของตลาดได้</p>
+        <div class="tbl-scroll"><table>
+          <tr><th>คอลัมน์ในปฏิทิน</th><th>ความหมาย</th></tr>
+          <tr><td><strong>Time &amp; Time Zone</strong></td><td>เวลาและเขตเวลาในการประกาศ (ควรปรับเป็นเวลาประเทศไทย — เว็บนี้แสดงทั้งเวลาไทยและ UTC)</td></tr>
+          <tr><td><strong>Impact</strong></td><td>ระดับความสำคัญของข่าว (สูง/กลาง/ต่ำ) ที่ผู้ให้บริการประเมิน ไม่ใช่ทิศทางราคา</td></tr>
+          <tr><td><strong>Previous</strong></td><td>ตัวเลขครั้งก่อน และอาจมีการปรับแก้ (Revision) ในภายหลัง</td></tr>
+          <tr><td><strong>Forecast</strong></td><td>ตัวเลขคาดการณ์ของตลาด (ค่ากลางที่นักวิเคราะห์คาดไว้)</td></tr>
+          <tr><td><strong>Actual</strong></td><td>ตัวเลขที่ประกาศจริง</td></tr>
+          <tr><td><strong>Revision</strong></td><td>การปรับตัวเลขเดิม (มักเกิดกับข้อมูลสำคัญ เช่น การจ้างงาน, GDP ฯลฯ) — การ์ดข่าวในแท็บเรดาร์มีช่องกรอก Revision แล้ว</td></tr>
+        </table></div>
+        <div class="tbl-scroll"><table>
+          <tr><th>ข่าวสำคัญที่นักเทรดทองต้องรู้</th><th>วัดอะไร</th></tr>
+          <tr><td><strong>NFP</strong> การจ้างงาน</td><td>วัดภาวะตลาดแรงงาน สะท้อนความแข็งแกร่งเศรษฐกิจ</td></tr>
+          <tr><td><strong>CPI / PCE</strong> เงินเฟ้อ</td><td>วัดระดับเงินเฟ้อและทิศทางราคา ตัวหลักที่ Fed ใช้พิจารณานโยบาย</td></tr>
+          <tr><td><strong>PPI</strong> ต้นทุนผู้ผลิต</td><td>วัดการเปลี่ยนแปลงราคาฝั่งผลิต มักเป็นสัญญาณนำของ CPI</td></tr>
+          <tr><td><strong>GDP</strong> การเติบโตเศรษฐกิจ</td><td>วัดการขยายตัวของเศรษฐกิจสหรัฐ บ่งบอกภาพรวมเศรษฐกิจ</td></tr>
+          <tr><td><strong>Retail Sales</strong> การใช้จ่ายผู้บริโภค</td><td>สะท้อนกำลังซื้อและความเชื่อมั่นของผู้บริโภค</td></tr>
+          <tr><td><strong>Jobless Claims</strong> ผู้ขอรับสวัสดิการว่างงาน</td><td>บ่งชี้แนวโน้มตลาดแรงงานรายสัปดาห์ (ตัวชี้วัดระยะสั้น)</td></tr>
+          <tr><td><strong>ISM PMI</strong> กิจกรรมธุรกิจ</td><td>วัดสภาพกิจกรรมภาคการผลิต (Manufacturing) และบริการ (Services)</td></tr>
+          <tr><td><strong>FOMC</strong> มติและถ้อยแถลง Fed</td><td>การตัดสินใจดอกเบี้ย และทิศทางนโยบายการเงินในอนาคต</td></tr>
+        </table></div>
+        <p><strong>อ่านผลต่อทองเป็น 4 ขั้นตอน:</strong></p>
+        <ol class="steps4">
+          <li><strong>เปรียบเทียบ Actual กับ Forecast</strong> — ตัวเลขออกมาสูงกว่าหรือต่ำกว่าคาดเท่าไร (การ์ดข่าวคำนวณ Surprise ให้)</li>
+          <li><strong>ดูรายละเอียดและการปรับแก้ (Revision)</strong> — เช่น องค์ประกอบย่อย การปรับตัวเลขครั้งก่อน (กรอกในช่อง Revision ของการ์ด)</li>
+          <li><strong>ดูปฏิกิริยาของ DXY และผลตอบแทนพันธบัตรสหรัฐ (US Treasury Yield)</strong> — ว่าตลาดตอบสนองอย่างไร (ดูแท็บภาพรวมและปัจจัย)</li>
+          <li><strong>ประเมินผลต่อความคาดหวังดอกเบี้ยของ Fed</strong> — ตลาดเริ่มมองว่า Fed จะขึ้น / คง / หรือลดดอกเบี้ยหรือไม่</li>
+        </ol>
+        <p><strong>ตัวอย่างสมมติ:</strong> ก่อนหน้า 2.9% · คาด 3.0% · จริง 3.4% → Surprise = Actual − Forecast = 3.4 − 3.0 = <strong>+0.4 จุดเปอร์เซ็นต์</strong></p>
+        <div class="callout warn"><p><strong>ข่าวดีไม่ได้แปลว่าทองลงเสมอ และข่าวร้ายไม่ได้แปลว่าทองขึ้นเสมอ</strong> — ตลาดตอบสนองต่อสิ่งที่ต่างจากคาดการณ์และบริบทของเศรษฐกิจในช่วงนั้น อ่านตัวเลขให้เป็น เข้าใจความคาดหวัง แล้วค่อยประเมินปฏิกิริยาตลาด</p></div>
       </div>
     </details>
   </section>
@@ -2334,6 +2463,26 @@ a.lnk .ext{opacity:.65;margin-left:3px}
      ph:"เช่น 200",
      links:[{t:"Trading Economics แรงงาน", u:"https://tradingeconomics.com/calendar/labour"},
             {t:"Forex Factory", u:"https://www.forexfactory.com/calendar"}]}
+    ,{id:"ppi", name:"PPI — ราคาผู้ผลิต", tag:"เงินเฟ้อ", impact:2, rule:"calendar",
+     hint:"ปกติกลางเดือน · 08:30 ET", et:[8,30], unit:"% MoM", goldSign:-1, scale:0.1,
+     ph:"เช่น 0.2",
+     links:[{t:"Forex Factory", u:"https://www.forexfactory.com/calendar"},
+            {t:"BLS ต้นทาง", u:"https://www.bls.gov/ppi/"}]},
+    {id:"gdp", name:"GDP — การเติบโตเศรษฐกิจ", tag:"เศรษฐกิจ", impact:2, rule:"calendar",
+     hint:"รายไตรมาส ประมาณการ 3 รอบ · 08:30 ET", et:[8,30], unit:"% QoQ", goldSign:-1, scale:0.3,
+     ph:"เช่น 2.0",
+     links:[{t:"Forex Factory", u:"https://www.forexfactory.com/calendar"},
+            {t:"BEA ต้นทาง", u:"https://www.bea.gov/data/gdp/gross-domestic-product"}]},
+    {id:"retail", name:"Retail Sales — การใช้จ่ายผู้บริโภค", tag:"เศรษฐกิจ", impact:2, rule:"calendar",
+     hint:"ปกติกลางเดือน · 08:30 ET", et:[8,30], unit:"% MoM", goldSign:-1, scale:0.3,
+     ph:"เช่น 0.4",
+     links:[{t:"Forex Factory", u:"https://www.forexfactory.com/calendar"},
+            {t:"Census ต้นทาง", u:"https://www.census.gov/retail/index.html"}]},
+    {id:"ism", name:"ISM Manufacturing PMI — ภาคการผลิต", tag:"เศรษฐกิจ", impact:2, rule:"calendar",
+     hint:"วันทำการแรกของเดือน · 10:00 ET", et:[10,0], unit:"จุด", goldSign:-1, scale:1,
+     ph:"เช่น 50.0",
+     links:[{t:"Forex Factory", u:"https://www.forexfactory.com/calendar"},
+            {t:"ISM ต้นทาง", u:"https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/"}]}
   ];
 
   function evTime(ev){
@@ -2867,6 +3016,12 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var aIn = document.createElement("input"); aIn.type = "text"; aIn.inputMode = "decimal";
       aIn.id = "a-"+ev.id; aIn.placeholder = "รอประกาศ";
       wa.appendChild(la); wa.appendChild(aIn); inp.appendChild(wa);
+      var wr = document.createElement("div");
+      var lr = document.createElement("label"); lr.setAttribute("for","r-"+ev.id);
+      lr.textContent = "Revision งวดก่อน (" + ev.unit + ")";
+      var rIn = document.createElement("input"); rIn.type = "text"; rIn.inputMode = "decimal";
+      rIn.id = "r-"+ev.id; rIn.placeholder = "เช่น +20 หรือ -15"; rIn.title = "ส่วนที่ตัวเลขงวดก่อนถูกปรับแก้ (ขึ้น = บวก, ลง = ลบ)";
+      wr.appendChild(lr); wr.appendChild(rIn); inp.appendChild(wr);
       root.appendChild(inp);
 
       var scn = document.createElement("div"); scn.className = "scn"; root.appendChild(scn);
@@ -2903,6 +3058,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var v = parseFloat(aIn.value.replace(/,/g,""));
         saveEv(ev.id, {actual: isFinite(v) ? v : null});
       });
+      rIn.addEventListener("change", function(){
+        var v = parseFloat(rIn.value.replace(/,/g,"").replace(/[\u2212\u2013]/g,"-"));
+        saveEv(ev.id, {revision: isFinite(v) ? v : null});
+      });
       if (dIn) dIn.addEventListener("change", function(){
         saveEv(ev.id, {dateISO: dIn.value || null});
       });
@@ -2913,7 +3072,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       });
 
       evNodes[ev.id] = {root:root, nx:nx, cd:cd, inner:inner, w1:w1, w2:w2, prevV:prevV, baseV:baseV, consV:consV, csrc:csrc, lean:lean, cbox:cbox,
-                        fIn:fIn, aIn:aIn, dIn:dIn, scn:scn, out:out, pre:pre};
+                        fIn:fIn, aIn:aIn, rIn:rIn, dIn:dIn, scn:scn, out:out, pre:pre};
       host.appendChild(root);
     });
   }
@@ -3017,7 +3176,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         + (left !== null && left > 0 && left < 3600000 ? " soon" : "");
 
       if (!isNext && N.cd.firstChild) N.cd.textContent = "";
-      N.prevV.textContent = ctx.prev || "ไม่มีข้อมูลอัตโนมัติ";
+      var ffPrev = (!ctx.prev && ev.id !== "fomc") ? ffFor(ev.id) : null;
+      N.prevV.textContent = ctx.prev || ((ffPrev && ffPrev.previous) ? ffPrev.previous + " (ForexFactory)" : "ไม่มีข้อมูลอัตโนมัติ");
       N.baseV.textContent = ctx.baseTxt || (ctx.prevSub || "—");
       if (ctx.prev && ctx.prevSub){ N.prevV.title = ctx.prevSub; }
 
@@ -3080,6 +3240,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       if (document.activeElement !== N.aIn){
         var av = (D.actual === undefined || D.actual === null) ? "" : String(D.actual);
         if (N.aIn.value !== av) N.aIn.value = av;
+      }
+      if (document.activeElement !== N.rIn){
+        var rv = (D.revision === undefined || D.revision === null) ? "" : String(D.revision);
+        if (N.rIn.value !== rv) N.rIn.value = rv;
       }
       if (N.dIn && document.activeElement !== N.dIn){
         var dv = D.dateISO || "";
@@ -3184,6 +3348,23 @@ a.lnk .ext{opacity:.65;margin-left:3px}
           }
           N.out.appendChild(document.createTextNode(txt));
         }
+      }
+
+      // Revision of the previous release (chapter 6, step 2): same direction as the surprise reinforces it, opposite weakens it
+      var rev = (D.revision === undefined || D.revision === null) ? null : D.revision;
+      if (rev !== null){
+        var revEff = (rev / ev.scale) * ev.goldSign;
+        var surEff = (act !== null && fc !== null && fc !== undefined) ? ((act - fc) / ev.scale) * ev.goldSign : null;
+        var rl = document.createElement("div");
+        rl.className = "rev-line" + (Math.abs(revEff) < 0.3 ? "" : (revEff > 0 ? " bull" : " bear"));
+        var rb = document.createElement("b"); rb.textContent = "Revision " + sign(rev, ev.unit === "K" ? 0 : 2, " " + ev.unit) + ": ";
+        rl.appendChild(rb);
+        var rtxt = "ค่างวดก่อนถูกปรับ" + (rev > 0 ? "ขึ้น" : (rev < 0 ? "ลง" : "เท่าเดิม")) + " → "
+          + (Math.abs(revEff) < 0.3 ? "ผลต่อทองน้อย" : (revEff > 0 ? "เอียงหนุนทอง" : "เอียงกดทอง"));
+        if (surEff !== null && Math.abs(revEff) >= 0.3 && Math.abs(surEff) >= 0.3)
+          rtxt += ((revEff > 0) === (surEff > 0)) ? " · ไปทางเดียวกับ Surprise จึงเสริมสัญญาณ" : " · สวนทางกับ Surprise จึงลดความมั่นใจของสัญญาณ";
+        rl.appendChild(document.createTextNode(rtxt));
+        N.out.appendChild(rl);
       }
 
       var pgv = (D.preGold === undefined || D.preGold === null) ? null : D.preGold;
@@ -3637,7 +3818,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     claims: /^unemployment claims$/i,
     cpi:    /^cpi m\/m$/i,
     pce:    /^core pce price index m\/m$/i,
-    fomc:   /^(federal funds rate|fomc statement)$/i
+    fomc:   /^(federal funds rate|fomc statement)$/i,
+    ppi:    /^ppi m\/m$/i,
+    gdp:    /^(advance|prelim|second|final) gdp q\/q$/i,
+    retail: /^retail sales m\/m$/i,
+    ism:    /^ism manufacturing pmi$/i
   };
   var INNER = {
     fomc:   "ถ้อยแถลงหลังประชุม Dot Plot และเสียงที่เห็นต่าง ตลาดตีความ “ท่าที” มากกว่าตัวเลขดอกเบี้ยที่ประกาศ",
@@ -3645,7 +3830,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     pce:    "Core PCE คือมาตรวัดที่ Fed ใช้ ดูควบคู่กับรายได้และการใช้จ่ายส่วนบุคคล",
     nfp:    "ดูการปรับย้อนหลังของเดือนก่อน ค่าจ้างต่อชั่วโมง และอัตราว่างงานควบคู่ ตัวเลขจ้างงานพาดหัวอย่างเดียวพาหลงได้",
     unem:   "ดูอัตราเข้าร่วมแรงงานประกอบ ว่างงานขึ้นเพราะคนหางานเพิ่มต่างจากเพราะเลิกจ้าง",
-    claims: "ดูค่าเฉลี่ย 4 สัปดาห์ แทนตัวเลขสัปดาห์เดียวที่แกว่งตามฤดูกาลและวันหยุด"
+    claims: "ดูค่าเฉลี่ย 4 สัปดาห์ แทนตัวเลขสัปดาห์เดียวที่แกว่งตามฤดูกาลและวันหยุด",
+    ppi:    "ดู Core PPI และหมวดบริการ PPI เป็นตัวนำของ CPI แต่ไม่ได้ส่งผ่านไป CPI เสมอไป (ตามบทที่ 5)",
+    gdp:    "GDP มี 3 รอบประมาณการ (Advance/Second/Final) ตลาดมักสนใจรอบแรกและการปรับแก้ ดูองค์ประกอบการบริโภคด้วย",
+    retail: "ดูยอดค้าปลีก Core (ไม่รวมรถยนต์/น้ำมัน) และการปรับแก้ของเดือนก่อน เพราะสะท้อนกำลังซื้อจริงของผู้บริโภค",
+    ism:    "ดู 50 เป็นเส้นแบ่งขยายตัว/หดตัว และดูหมวดราคา (Prices) กับการจ้างงานย่อยประกอบ"
   };
   function ffFor(id){
     var cal = SNAP.calendar, re = FFMAP[id];
