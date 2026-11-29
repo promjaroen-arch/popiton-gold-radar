@@ -40,7 +40,9 @@ async function fmp(input, key) {
     const msg = "HTTP " + r.status + " · " + ((j && (j["Error Message"] || j.message)) || r.text.slice(0, 160) || "(empty body)");
     return { status: 502, body: { error: { code: "tool_error", message: String(msg).replace(key, "***") } } };
   }
-  return { status: 200, ttl: FMP_ENDPOINTS[ep][1], body: { payload: j } };
+  // Brent is the one quote we want fresh: 10 minutes while the oil market is open, an hour while it is closed
+  const ttl = (ep === "commodities-quote" && input.symbol === "BZUSD") ? (marketClosed() ? 3600 : 600) : FMP_ENDPOINTS[ep][1];
+  return { status: 200, ttl, body: { payload: j } };
 }
 
 async function td(tool, input, key) {
