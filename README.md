@@ -1,0 +1,33 @@
+# Popiton Gold Radar
+
+Gold-direction dashboard (Thai UI): macro bias vs short-term catalysts, event radar with countdown, geopolitics tab,
+history of past releases (forecast → actual → gold reaction), backtest.
+
+```
+public/index.html   the whole front end (single file)
+public/shim.js      runtime adapter: /api calls + per-viewer localStorage
+public/data/*.json  seed data (releases history, event consensus, fallback snapshots)
+api/tool.js         FMP + Twelve Data proxy (keys stay server-side, CDN-cached)
+api/snap.js         live FRED / ForexFactory / GDELT snapshots
+scripts/            build_snapshots.py, build_releases.py (rebuild seed JSON), local-server.js, smoke.js
+```
+
+## Deploy (Vercel)
+Root directory: `gold-radar`. Framework: Other. Set environment variables:
+
+| name | what |
+|---|---|
+| `FMP_API_KEY` | Financial Modeling Prep key (free tier: 250 calls/day) |
+| `TWELVEDATA_API_KEY` | Twelve Data key (free tier: 8/min, 800/day) |
+
+Responses are cached at the CDN (90 s for quotes, hours for daily series), so many viewers share one set of upstream calls.
+
+## Local test (no network or keys needed)
+```
+MOCK=1 FMP_API_KEY=x TWELVEDATA_API_KEY=y node scripts/local-server.js
+node scripts/smoke.js
+```
+
+## Updating the release history
+`public/data/releases.json` is a hand-curated snapshot (forecast/actual sourced from the web, gold prices from Twelve Data
+15-min bars). Rebuild with `scripts/build_releases.py` after adding rounds, then commit.
