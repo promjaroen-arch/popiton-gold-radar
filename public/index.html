@@ -181,6 +181,14 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
 .rev-line b{color:var(--fg)}
 .rev-line.bull{border-color:#1d5a3f;background:var(--bull-bg)}
 .rev-line.bear{border-color:#6b2b23;background:var(--bear-bg)}
+.quota-bar{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid #5c4719;background:linear-gradient(135deg,#2a2010,#1a150b);color:var(--warn)}
+.quota-bar > b{display:block;font-family:var(--font-display);font-size:14px;margin-bottom:8px}
+.q-row{display:grid;grid-template-columns:auto auto 1fr;gap:4px 12px;align-items:baseline;padding:6px 0;border-top:1px solid #3a2e14}
+.q-row .q-name{font:700 12.5px var(--font-display);color:var(--fg)}
+.q-row .q-time{font:700 22px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--gold-bright)}
+.q-row .q-note{font-size:11.5px;color:var(--fg-dim);line-height:1.5}
+.quota-bar .q-foot{margin-top:6px;font-size:11.5px;color:var(--fg-dim);line-height:1.55}
+@media (max-width:520px){.q-row{grid-template-columns:auto 1fr}.q-row .q-note{grid-column:1/-1}.q-row .q-time{font-size:20px;justify-self:end}}
 /* ---------- rail live strip ---------- */
 .rail-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-right:auto}
 .rl-price{font-family:var(--font-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -783,6 +791,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 <main class="wrap">
 
   <div id="gate"></div>
+  <div id="quota-bar"></div>
   <div id="allfail"></div>
   <div id="siren-global"></div>
 
@@ -1270,7 +1279,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <strong>GDELT</strong> ดึงปริมาณข่าวไม่สำเร็จรอบนี้ (ติดตัวจำกัดความถี่) จึงแสดงเฉพาะ Tone และหัวข่าว ·
       <strong>โควตาแหล่งข้อมูลฟรี</strong> FMP 250 ครั้ง/วัน และ Twelve Data 8 ครั้ง/นาที 800 ครั้ง/วัน
       หน้านี้จึงทยอยเรียก ใช้แคชซ้ำเมื่อเปิดใหม่ และรีเฟรชราคาทุก 2–15 นาที ส่วนข้อมูลรายวัน (พันธบัตร เงินเฟ้อ การจ้างงาน) ทุก 6 ชั่วโมง
-      ถ้าโควตาหมด หน้าเว็บจะบอกตรง ๆ และรีเซ็ตเองเมื่อขึ้นวันใหม่ตาม UTC
+      ถ้าโควตาหมด หน้าเว็บจะบอกตรง ๆ พร้อมตัวนับถอยหลัง: Twelve Data คืนโควตา 00:00 UTC (ตามเอกสารของผู้ให้บริการ) ส่วน FMP ไม่ประกาศเวลารีเซ็ต ตัวนับของ FMP จึงเป็นค่าประมาณ
     </div>
   </section>
 
@@ -2159,6 +2168,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     renderSources();
     try { renderAllFail(); } catch(e){}
+    try { renderQuotaBar(); } catch(e){}
     renderChart();
     try { renderSpark(); renderRange(); renderThai(); } catch(e){}
     try { renderGeo(); } catch(e){ console.error(e); }
@@ -2168,6 +2178,60 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var newest = 0;
     for (var k in STAMP){ if (STAMP[k] > newest) newest = STAMP[k]; }
     setTxt($("upd-time"), newest ? tzShort(newest) : "—");
+  }
+
+
+  // ---- when does a free-tier quota come back? ----
+  // Twelve Data: daily credits return at 00:00 UTC (its support docs), the per-minute limit every minute.
+  // FMP does not publish a reset time (only "250 requests per 24 hours"), so its clock is an estimate and says so.
+  function quotaHit(){
+    var out = {};
+    SOURCES.forEach(function(s){
+      if (s.snap) return;
+      var e = ERR[s.key];
+      if (!e || e.code !== "rate_limited") return;
+      var p = s.prov === "FMP" ? "fmp" : "td", perMin = /minute/i.test(e.message || "");
+      if (!out[p] || (out[p].perMin && !perMin)) out[p] = {perMin: perMin};
+    });
+    return out;
+  }
+  function nextUtcMidnight(now){ var d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); }
+  function hmsLeft(ms){
+    var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return fmt2(h) + ":" + fmt2(m) + ":" + fmt2(s % 60);
+  }
+  var QUOTA_SIG = "";
+  function renderQuotaBar(){
+    var host = $("quota-bar"); if (!host) return;
+    var hit = quotaHit(), keys = Object.keys(hit).sort();
+    var sig = keys.map(function(k){ return k + (hit[k].perMin ? "m" : "d"); }).join(",");
+    if (sig !== QUOTA_SIG){
+      QUOTA_SIG = sig;
+      host.textContent = "";
+      if (!keys.length) return;
+      var box = elx("div", "quota-bar");
+      box.appendChild(elx("b", null, "⏳ โควตาข้อมูลฟรีหมด — ตัวเลขจะกลับมาเองเมื่อรีเซ็ต"));
+      function row(name, id, note){
+        var r = elx("div", "q-row");
+        r.appendChild(elx("span", "q-name", name));
+        var t = elx("span", "q-time", "--:--:--"); t.setAttribute("data-q", id); r.appendChild(t);
+        r.appendChild(elx("span", "q-note", note));
+        box.appendChild(r);
+      }
+      if (hit.td) row("Twelve Data", hit.td.perMin ? "td-min" : "td-day",
+        hit.td.perMin ? "จำกัดต่อนาที (8 ครั้ง/นาที) คืนทุกนาที หน้าเว็บลองใหม่เอง"
+                      : "โควตารายวัน 800 ครั้งคืนที่ 00:00 UTC = 07:00 น. ไทย (ตามเอกสารของ Twelve Data)");
+      if (hit.fmp) row("FMP", "fmp", "ประมาณการ: FMP ไม่ประกาศเวลารีเซ็ต (ระบุเพียง 250 ครั้ง/24 ชม.) ตัวนับนี้ใช้ 07:00 น. ไทยเป็นค่าประมาณ ไม่ใช่ค่าที่ยืนยัน · เช็กเวลาจริงได้ที่แดชบอร์ด FMP");
+      box.appendChild(elx("div", "q-foot", "ระหว่างนี้ตัวเลขที่ดึงได้ก่อนหน้ายังแสดงอยู่ (ถ้ามี) และหน้าเว็บจะลองดึงใหม่เองตามรอบ เรดาร์ข่าว ประวัติ และบทเรียนใช้งานได้ตามปกติ"));
+      host.appendChild(box);
+    }
+    if (!keys.length) return;
+    var now = Date.now();
+    host.querySelectorAll("[data-q]").forEach(function(sp){
+      var id = sp.getAttribute("data-q");
+      if (id === "td-min") sp.textContent = "ลองใหม่ใน " + (60 - new Date(now).getUTCSeconds()) + " วิ";
+      else sp.textContent = (id === "fmp" ? "≈ " : "") + hmsLeft(nextUtcMidnight(now) - now);
+    });
   }
 
   function errLabel(code){
@@ -2216,7 +2280,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         fix = "คุณมี Connector ชื่อซ้ำกันมากกว่าหนึ่ง — เลือกตัวที่จะใช้บน claude.ai ก่อน"; break;
       case "rate_limited":
         fix = "ใช้โควตาฟรีรายวันของแหล่งข้อมูลหมดแล้ว (FMP 250 ครั้ง/วัน · Twelve Data 800 ครั้ง/วัน) "
-            + "โควตาจะรีเซ็ตเองเมื่อขึ้นวันใหม่ตามเวลา UTC (ราว 07:00 น. ตามเวลาไทย) "
+            + "Twelve Data คืนโควตา 00:00 UTC (07:00 น. ไทย) ส่วน FMP ไม่ประกาศเวลาแน่ชัด ดูตัวนับด้านบน "
             + "ระหว่างนี้ตัวเลขที่ดึงมาได้ก่อนหน้ายังแสดงอยู่ และเรดาร์ข่าวกับบทเรียนใช้งานได้ตามปกติ"; break;
       case "server_unavailable":
         fix = "แหล่งข้อมูลไม่ตอบชั่วคราว — รอสักครู่แล้วลองรีเฟรช"; break;
@@ -4580,7 +4644,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     });
   }
   render();
-  setInterval(function(){ try { tickCountdowns(); } catch(e){} }, 1000);
+  setInterval(function(){ try { tickCountdowns(); renderQuotaBar(); } catch(e){} }, 1000);
   try { tickCountdowns(); } catch(e){}
 
   if (!window.claude || typeof window.claude.use !== "function"){

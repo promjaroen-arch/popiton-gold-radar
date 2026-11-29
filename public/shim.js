@@ -29,7 +29,7 @@
           return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: null }; });
         }).then(function (x) {
           if (w.dead) return;
-          if (x.ok && x.j && x.j.payload !== undefined) handler({ type: "data", result: { payload: x.j.payload } });
+          if (x.ok && x.j && x.j.payload !== undefined) handler({ type: "data", result: x.j.stale ? { payload: x.j.payload, cache: { storedAt: x.j.storedAt } } : { payload: x.j.payload } });
           else handler({ type: "error", error: (x.j && x.j.error) || { code: "tool_error", message: "ไม่มีข้อมูล" } });
         })["catch"](function (e) {
           if (!w.dead) handler({ type: "error", error: { code: "server_unavailable", message: String(e && e.message || e), retryable: true } });

@@ -4,16 +4,23 @@ const { send, getText } = require("../lib/send");
 
 // connector endpoint name -> [FMP stable path, CDN cache seconds]
 const FMP_ENDPOINTS = {
-  "index-quote": ["quote", 90], "commodities-quote": ["quote", 90],
-  "treasury-rates": ["treasury-rates", 10800], "economics-indicators": ["economic-indicators", 10800],
-  "commodities-historical-price-eod-light": ["historical-price-eod/light", 21600],
-  "index-historical-price-eod-light": ["historical-price-eod/light", 21600]
+  "index-quote": ["quote", 2700], "commodities-quote": ["quote", 2700],
+  "treasury-rates": ["treasury-rates", 43200], "economics-indicators": ["economic-indicators", 43200],
+  "commodities-historical-price-eod-light": ["historical-price-eod/light", 43200],
+  "index-historical-price-eod-light": ["historical-price-eod/light", 43200]
 };
 const TD_INTERVALS = new Set(["1min", "5min", "15min", "30min", "1h", "4h", "1day"]);
 const SYMBOL = /^[A-Za-z0-9\/.^\-]{1,24}$/;
 const NAME = /^[A-Za-z0-9]{1,40}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+// last good answer per request, kept in this function instance: served (marked stale) if the provider says the quota is spent
+const MEM = new Map(), MEM_ERR = new Map();
+const QUOTA = /rate limit|limit reach|quota|too many request|exceeded|credits/i;
+function marketClosed(now = Date.now()) {          // gold/FX: closed from Fri 22:00 UTC to Sun 23:00 UTC
+  const d = new Date(now), day = d.getUTCDay(), h = d.getUTCHours();
+  return (day === 6) || (day === 5 && h >= 22) || (day === 0 && h < 23);
+}
 function semi(rows, cols) {
   return [cols.join(";")].concat(rows.map(r => cols.map(c => (r[c] === undefined || r[c] === null ? "" : String(r[c]))).join(";"))).join("\n");
 }
@@ -45,7 +52,7 @@ async function td(tool, input) {
   if (!SYMBOL.test(symbol)) return { status: 400, body: { error: { code: "bad_request", message: "bad symbol" } } };
   const q = new URLSearchParams({ symbol, apikey: key });
   let path, ttl;
-  if (tool === "get_quote") { path = "quote"; ttl = 90; }
+  if (tool === "get_quote") { path = "quote"; ttl = marketClosed() ? 3600 : (symbol === "XAU/USD" ? 180 : 900); }
   else if (tool === "get_time_series") {
     path = "time_series"; ttl = 21600;
     const iv = String(input.interval || "1day");
@@ -65,14 +72,35 @@ async function td(tool, input) {
   return { status: 200, ttl, body: { payload: semi(rows, ["datetime", "open", "high", "low", "close"]) } };
 }
 
+async function cached(key, fn) {
+  const err = MEM_ERR.get(key);
+  if (err && Date.now() - err.at < 300000) return err.out;               // do not hammer a provider that just refused us
+  const out = await fn();
+  const msg = out.body && out.body.error && out.body.error.message;
+  const quotaErr = (out.status !== 200 && QUOTA.test(String(msg || ""))) ||
+                   (out.status === 200 && typeof (out.body && out.body.payload) === "string" && /^Error:/.test(out.body.payload) && QUOTA.test(out.body.payload));
+  if (out.status === 200 && !quotaErr && out.body && out.body.payload !== undefined && !/^Error:/.test(String(out.body.payload))) {
+    MEM.set(key, { at: Date.now(), payload: out.body.payload });
+    return out;
+  }
+  if (quotaErr) {
+    MEM_ERR.set(key, { at: Date.now(), out });
+    const last = MEM.get(key);
+    if (last && Date.now() - last.at < 86400000)                            // serve the last good number, clearly marked
+      return { status: 200, ttl: 300, body: { payload: last.payload, stale: true, storedAt: last.at } };
+  }
+  return out;
+}
+
 module.exports = async (req, res) => {
   try {
     const srv = String(req.query.srv || ""), tool = String(req.query.tool || "");
     let input = {}; try { input = JSON.parse(req.query.input || "{}"); } catch (e) { return send(res, 400, { error: { code: "bad_request", message: "bad input" } }); }
     if (!input || typeof input !== "object") input = {};
     let out;
-    if (srv === "FMP") out = await fmp(input);
-    else if (srv === "Twelve Data") out = await td(tool, input);
+    const key = srv + "|" + tool + "|" + JSON.stringify(input);
+    if (srv === "FMP") out = await cached(key, () => fmp(input));
+    else if (srv === "Twelve Data") out = await cached(key, () => td(tool, input));
     else out = { status: 400, body: { error: { code: "bad_request", message: "unknown source" } } };
     send(res, out.status, out.body, out.ttl);
   } catch (e) {
