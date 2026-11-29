@@ -29,7 +29,7 @@ async function fmp(input) {
   const r = await getText(`https://financialmodelingprep.com/stable/${ep}?${q}`);
   let j = null; try { j = JSON.parse(r.text); } catch (e) {}
   if (!r.ok || j === null || (j && !Array.isArray(j) && (j["Error Message"] || j.message))) {
-    const msg = (j && (j["Error Message"] || j.message)) || r.text.slice(0, 160) || ("HTTP " + r.status);
+    const msg = "HTTP " + r.status + " · " + ((j && (j["Error Message"] || j.message)) || r.text.slice(0, 160) || "(empty body)");
     return { status: 502, body: { error: { code: "tool_error", message: String(msg).replace(key, "***") } } };
   }
   return { status: 200, ttl: FMP_ENDPOINTS[ep], body: { payload: j } };
