@@ -1,11 +1,44 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/*.js": { "maxDuration": 30 } },
+  "functions": {
+    "api/tool.js": {
+      "maxDuration": 30
+    },
+    "api/alert.js": {
+      "maxDuration": 30
+    },
+    "api/push-subscribe.js": {
+      "maxDuration": 30
+    },
+    "api/line-webhook.js": {
+      "maxDuration": 30
+    },
+    "api/snap.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-    ] },
-    { "source": "/data/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=300" } ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    }
   ]
 }

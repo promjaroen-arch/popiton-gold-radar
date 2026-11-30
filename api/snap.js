@@ -48,16 +48,19 @@ async function calendar() {
 }
 
 const GQ = '(war OR missile OR airstrike OR sanctions OR invasion OR ceasefire OR "strait of hormuz" OR "red sea")';
-async function gdelt() {
-  const base = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + encodeURIComponent(GQ) + "&format=json";
-  const t = await getText(base + "&mode=timelinetone&timespan=3d", 15000);
-  let tone = [];
-  try { tone = JSON.parse(t.text).timeline[0].data.map(d => [String(d.date).slice(0, 8), Math.round(d.value * 1000) / 1000]); } catch (e) {}
-  await sleep(5500);                                   // GDELT allows one request per 5 seconds
-  const a = await getText(base + "&mode=artlist&maxrecords=40&sort=datedesc&timespan=2d", 15000);
+// GDELT is slow and allows one request per ~5 s. Budget: tone <= T1, gap, headlines <= T2 (+ one retry), all under the 60 s function limit.
+const GAP = Number(process.env.SNAP_GAP_MS) || 5300;
+const T1 = Number(process.env.SNAP_TIMEOUT_MS) || 9000, T2 = Math.round(T1 * 1.35);
+const LAST = { tone: null, heads: null };            // last good parts kept in this function instance
+
+async function textOf(url, ms) { try { const r = await getText(url, ms); return r.ok ? r.text : ""; } catch (e) { return ""; } }
+function parseTone(text) {
+  try { return JSON.parse(text).timeline[0].data.map(d => [String(d.date).slice(0, 8), Math.round(d.value * 1000) / 1000]); } catch (e) { return []; }
+}
+function parseHeads(text) {
   const seen = new Set(), heads = [];
   try {
-    JSON.parse(a.text).articles.forEach(x => {
+    JSON.parse(text).articles.forEach(x => {
       const title = String(x.title || "").replace(/\s+/g, " ").trim();
       const key = title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
       const url = String(x.url || "");
@@ -67,9 +70,35 @@ async function gdelt() {
                    seen: x.seendate || "", country: String(x.sourcecountry || "").slice(0, 40) });
     });
   } catch (e) {}
+  return heads.slice(0, 12);
+}
+async function seedGdelt(req) {                      // the bundled copy, used only when a live part is missing
+  try {
+    const proto = req.headers["x-forwarded-proto"] || "https";
+    const r = await getText(`${proto}://${req.headers.host}/data/gdelt.json`, 4000);
+    return r.ok ? JSON.parse(r.text) : null;
+  } catch (e) { return null; }
+}
+async function gdelt(req) {
+  const t0 = Date.now();
+  const base = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + encodeURIComponent(GQ) + "&format=json";
+  const artUrl = base + "&mode=artlist&maxrecords=40&sort=datedesc&timespan=2d";
+  let seed = null;
+  let tone = parseTone(await textOf(base + "&mode=timelinetone&timespan=3d", T1));
+  if (tone.length) LAST.tone = tone; else tone = LAST.tone || [];
+  await sleep(GAP);
+  let heads = parseHeads(await textOf(artUrl, T2));
+  if (!heads.length && Date.now() - t0 < 25000) { await sleep(GAP); heads = parseHeads(await textOf(artUrl, T2)); }
+  let stale = false;
+  if (heads.length) LAST.heads = heads;
+  else {
+    stale = true;                                    // older headlines beat an empty card; each one still shows its own time
+    heads = LAST.heads || (((seed = await seedGdelt(req)) || {}).headlines) || [];
+  }
+  if (!tone.length) { seed = seed || await seedGdelt(req); tone = (seed && seed.tone) || []; }
   if (!tone.length && !heads.length) return null;
-  return { source: "GDELT DOC 2.0", fetchedAt: Date.now(), query: GQ, tone, headlines: heads.slice(0, 12), volumeAvailable: false,
-           note: "ไม่ได้ดึงกราฟปริมาณข่าว (จำกัดอัตราของ GDELT) แสดงเฉพาะโทนข่าวและพาดหัว" };
+  return { source: "GDELT DOC 2.0", fetchedAt: Date.now(), query: GQ, tone, headlines: heads, headStale: stale, volumeAvailable: false,
+           note: "ไม่ได้ดึงกราฟปริมาณข่าว (จำกัดอัตราของ GDELT) แสดงเฉพาะโทนข่าวและพาดหัว", __ttl: stale ? 120 : 1800 };
 }
 
 const JOBS = { fred: [fred, 3600], calendar: [calendar, 900], gdelt: [gdelt, 1800] };
@@ -79,8 +108,8 @@ module.exports = async (req, res) => {
   const job = JOBS[name];
   if (!job) return send(res, 400, { error: "unknown snapshot" });
   try {
-    const doc = await job[0]();
-    if (doc) return send(res, 200, doc, job[1]);
+    const doc = await job[0](req);
+    if (doc) { const ttl = doc.__ttl || job[1]; delete doc.__ttl; return send(res, 200, doc, ttl); }
   } catch (e) {}
   res.statusCode = 307;                              // source unreachable: serve the bundled seed (its own fetchedAt shows it is old)
   res.setHeader("Location", `/data/${name}.json`);

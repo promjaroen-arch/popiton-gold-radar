@@ -3937,7 +3937,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
                   country:strOf(a.country, 40), url:url.indexOf("https://") === 0 ? url : ""});   // https links only
     });
     return {fetchedAt:Number(d.fetchedAt) || 0, source:strOf(d.source, 60), query:strOf(d.query, 300),
-            tone:tone, headlines:heads, volumeAvailable:d.volumeAvailable === true, note:strOf(d.note, 200)};
+            tone:tone, headlines:heads, headStale:d.headStale === true, volumeAvailable:d.volumeAvailable === true, note:strOf(d.note, 200)};
   }
   function numOrNull(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
   var REL_EV = {nfp:1, unem:1, cpi:1, pce:1, fomc:1, claims:1};
@@ -4518,6 +4518,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         row.appendChild(body); node.appendChild(row);
         hc.appendChild(node);
       });
+      if (gd.headStale) hc.appendChild(elx("p", "note", "⚠ ดึงหัวข่าวชุดใหม่ไม่สำเร็จรอบนี้ (GDELT ช้าหรือจำกัดอัตรา) จึงแสดงชุดล่าสุดที่มี ดูเวลาของแต่ละข่าวประกอบ ระบบลองใหม่เองใน 2 นาที"));
       hc.appendChild(elx("p", "note", "ลูกศรเขียว ▲ = ข่าวตึงเครียดขึ้น มักหนุนทอง · ลูกศรแดง ▼ = ข่าวผ่อนคลาย มักกดทอง · ↕ = ผสม · – = เป็นกลาง อ่านจากคำสำคัญในพาดหัวเท่านั้น เป็นการอ่านเบื้องต้น ไม่ใช่การพยากรณ์ ข่าวสงครามที่ดันน้ำมันและดอลลาร์ขึ้นแรงอาจกลบแรงหนุนทองได้ ต้องเช็ก 4 ช่องทางส่งผ่านด้านล่างก่อนตัดสินใจ"));
       hc.appendChild(elx("p", "note", "ข้อความจากเว็บภายนอก เปิดลิงก์ในแท็บใหม่ ตรวจสอบจากแหล่งต้นทางก่อนเชื่อ"));
     }
