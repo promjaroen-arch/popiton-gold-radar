@@ -51,7 +51,7 @@ const GQ = '(war OR missile OR airstrike OR sanctions OR invasion OR ceasefire O
 // GDELT is slow and allows one request per ~5 s. Budget: tone <= T1, gap, headlines <= T2 (+ one retry), all under the 60 s function limit.
 const GAP = Number(process.env.SNAP_GAP_MS) || 5300;
 const T1 = Number(process.env.SNAP_TIMEOUT_MS) || 9000, T2 = Math.round(T1 * 1.35);
-const LAST = { tone: null, heads: null };            // last good parts kept in this function instance
+const LAST = { tone: null, toneAt: 0, heads: null, headsAt: 0 };            // last good parts kept in this function instance
 
 async function textOf(url, ms) { try { const r = await getText(url, ms); return r.ok ? r.text : ""; } catch (e) { return ""; } }
 function parseTone(text) {
@@ -85,19 +85,24 @@ async function gdelt(req) {
   const artUrl = base + "&mode=artlist&maxrecords=40&sort=datedesc&timespan=2d";
   let seed = null;
   let tone = parseTone(await textOf(base + "&mode=timelinetone&timespan=3d", T1));
-  if (tone.length) LAST.tone = tone; else tone = LAST.tone || [];
+  let toneAt = Date.now(), headsAt = Date.now();      // when each part was really fetched, so a fallback never looks fresh
+  if (tone.length) { LAST.tone = tone; LAST.toneAt = toneAt; } else { tone = LAST.tone || []; toneAt = LAST.toneAt; }
   await sleep(GAP);
   let heads = parseHeads(await textOf(artUrl, T2));
   if (!heads.length && Date.now() - t0 < 25000) { await sleep(GAP); heads = parseHeads(await textOf(artUrl, T2)); }
   let stale = false;
-  if (heads.length) LAST.heads = heads;
+  if (heads.length) { LAST.heads = heads; LAST.headsAt = headsAt; }
   else {
     stale = true;                                    // older headlines beat an empty card; each one still shows its own time
-    heads = LAST.heads || (((seed = await seedGdelt(req)) || {}).headlines) || [];
+    if (LAST.heads) { heads = LAST.heads; headsAt = LAST.headsAt; }
+    else { seed = await seedGdelt(req); heads = (seed && seed.headlines) || []; headsAt = (seed && seed.fetchedAt) || 0; }
   }
-  if (!tone.length) { seed = seed || await seedGdelt(req); tone = (seed && seed.tone) || []; }
+  if (!tone.length) { seed = seed || await seedGdelt(req); tone = (seed && seed.tone) || []; toneAt = (seed && seed.fetchedAt) || 0; }
   if (!tone.length && !heads.length) return null;
-  return { source: "GDELT DOC 2.0", fetchedAt: Date.now(), query: GQ, tone, headlines: heads, headStale: stale, volumeAvailable: false,
+  const parts = [];                                  // the document is only as fresh as its oldest part
+  if (tone.length) parts.push(toneAt);
+  if (heads.length) parts.push(headsAt);
+  return { source: "GDELT DOC 2.0", fetchedAt: Math.min.apply(null, parts) || Date.now(), query: GQ, tone, headlines: heads, headStale: stale, volumeAvailable: false,
            note: "ไม่ได้ดึงกราฟปริมาณข่าว (จำกัดอัตราของ GDELT) แสดงเฉพาะโทนข่าวและพาดหัว", __ttl: stale ? 120 : 1800 };
 }
 

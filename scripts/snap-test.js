@@ -40,6 +40,7 @@ let ok = 0, fail = []; const ck = (c, m) => c ? ok++ : fail.push(m);
   mode = { tone: "hang", art: "hang", seed: "ok" };
   const t0 = Date.now(); r = await call(); const ms = Date.now() - t0;
   ck(r.s === 200 && ms < 3000, "GDELT hangs: aborted by timeout and still answers in " + ms + " ms");
+  ck(r.b.fetchedAt < Date.now() - 1000, "fallback is not stamped as fresh: fetchedAt " + new Date(r.b.fetchedAt).toISOString());
   ck(r.b.headStale === true && r.b.tone.length === 2, "hang: falls back to saved parts");
   // a brand-new instance with no history and no seed: nothing to show -> redirect to the bundled file
   delete require.cache[require.resolve("../api/snap")];
@@ -48,5 +49,12 @@ let ok = 0, fail = []; const ck = (c, m) => c ? ok++ : fail.push(m);
   r = await new Promise(res => { const rs = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end() { res({ s: this.statusCode, loc: this.headers.Location }); } };
     handler2({ query: { name: "gdelt" }, headers: { host: "app.example" } }, rs); });
   ck(r.s === 307 && r.loc === "/data/gdelt.json", "nothing at all: redirects to the bundled copy: " + JSON.stringify(r));
+  // fresh instance, GDELT dead, bundled copy available: served with the bundled copy's own time
+  delete require.cache[require.resolve("../api/snap")];
+  const handler3 = require("../api/snap");
+  mode = { tone: "429", art: "429", seed: "ok" };
+  r = await new Promise(res => { const rs = { statusCode: 200, headers: {}, setHeader() {}, end(b) { res({ s: this.statusCode, b: JSON.parse(b) }); } };
+    handler3({ query: { name: "gdelt" }, headers: { host: "app.example" } }, rs); });
+  ck(r.s === 200 && r.b.headStale === true && r.b.fetchedAt === seed.fetchedAt, "bundled copy keeps its own fetchedAt (" + r.b.fetchedAt + " vs " + seed.fetchedAt + ")");
   console.log("ok", ok, "fail", fail.length); fail.forEach(f => console.log(" FAIL", f)); process.exit(fail.length ? 1 : 0);
 })();
