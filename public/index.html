@@ -4723,6 +4723,20 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     });
   }
 
+
+  // phone: only the tab row stays pinned; logo, price and chips scroll away so the content gets the whole screen
+  function fitRail(){
+    var rail = document.querySelector(".rail"), tabs = rail && rail.querySelector(".tabs");
+    if (!rail || !tabs) return;
+    if (window.innerWidth > 620){ rail.style.top = ""; return; }
+    var off = rail.offsetHeight - tabs.parentNode.offsetHeight - 1;
+    var safe = 0; try { safe = parseFloat(getComputedStyle(document.body).getPropertyValue("--safe-top")) || 0; } catch(e){}
+    rail.style.top = (-Math.max(0, off) + safe) + "px";
+  }
+  window.addEventListener("resize", fitRail);
+  window.addEventListener("orientationchange", fitRail);
+  try { if (window.ResizeObserver){ var ro = new ResizeObserver(fitRail); var rr = document.querySelector(".rail"); if (rr) ro.observe(rr); } } catch(e){}
+  setTimeout(fitRail, 300);
   // initial paint (loading state, no fake numbers)
   initTabs();
   setSound(false);
