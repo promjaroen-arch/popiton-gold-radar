@@ -12,20 +12,22 @@ const SERIES = [
 ];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function fred() {
+async function fred(req, diag) {
   const out = {};
   await Promise.all(SERIES.map(async ([id, label, unit, freq, keep]) => {
+    const t0 = Date.now();
     try {
-      const r = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`);
-      if (!r.ok) return;
+      const r = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, 15000);
+      if (!r.ok) { diag[id] = `HTTP ${r.status} in ${Date.now() - t0} ms`; return; }
       const obs = [];
       r.text.split("\n").slice(1).forEach(l => {
         const p = l.trim().split(",");
         if (p.length < 2 || p[1] === "" || p[1] === ".") return;
         const v = parseFloat(p[1]); if (isFinite(v)) obs.push([p[0], Math.round(v * 1e4) / 1e4]);
       });
+      diag[id] = `ok ${obs.length} rows in ${Date.now() - t0} ms`;
       if (obs.length) out[id] = { label, unit, freq, obs: obs.slice(-keep) };
-    } catch (e) {}
+    } catch (e) { diag[id] = `${e && e.name || "error"}: ${String(e && e.message || e).slice(0, 80)} after ${Date.now() - t0} ms`; }
   }));
   if (!out.DFII10) return null;
   return { source: "FRED (fredgraph.csv)", fetchedAt: Date.now(), series: out };
@@ -113,7 +115,9 @@ module.exports = async (req, res) => {
   const job = JOBS[name];
   if (!job) return send(res, 400, { error: "unknown snapshot" });
   try {
-    const doc = await job[0](req);
+    const diag = {};
+    const doc = await job[0](req, diag);
+    if (req.query.debug) return send(res, 200, { name, ok: !!doc, diag });
     if (doc) { const ttl = doc.__ttl || job[1]; delete doc.__ttl; return send(res, 200, doc, ttl); }
   } catch (e) {}
   res.statusCode = 307;                              // source unreachable: serve the bundled seed (its own fetchedAt shows it is old)
