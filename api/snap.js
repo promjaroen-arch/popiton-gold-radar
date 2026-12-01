@@ -55,7 +55,18 @@ const GAP = Number(process.env.SNAP_GAP_MS) || 5300;
 const T1 = Number(process.env.SNAP_TIMEOUT_MS) || 9000, T2 = Math.round(T1 * 1.35);
 const LAST = { tone: null, toneAt: 0, heads: null, headsAt: 0 };            // last good parts kept in this function instance
 
-async function textOf(url, ms) { try { const r = await getText(url, ms); return r.ok ? r.text : ""; } catch (e) { return ""; } }
+async function textOf(url, ms, diag, label) {
+  const t0 = Date.now();
+  try {
+    const r = await getText(url, ms);
+    if (diag) diag[label] = `HTTP ${r.status}, ${r.text.length} bytes in ${Date.now() - t0} ms` + (r.ok ? "" : " | " + r.text.slice(0, 80).replace(/\s+/g, " "));
+    return r.ok ? r.text : "";
+  } catch (e) {
+    const c = e && e.cause;
+    if (diag) diag[label] = `${e && e.name || "error"}: ${String(e && e.message || e).slice(0, 60)}${c ? " | cause " + [c.code, c.message].filter(Boolean).join(" ").slice(0, 80) : ""} after ${Date.now() - t0} ms`;
+    return "";
+  }
+}
 function parseTone(text) {
   try { return JSON.parse(text).timeline[0].data.map(d => [String(d.date).slice(0, 8), Math.round(d.value * 1000) / 1000]); } catch (e) { return []; }
 }
@@ -81,17 +92,18 @@ async function seedGdelt(req) {                      // the bundled copy, used o
     return r.ok ? JSON.parse(r.text) : null;
   } catch (e) { return null; }
 }
-async function gdelt(req) {
+async function gdelt(req, diag) {
+  diag = diag || {};
   const t0 = Date.now();
   const base = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + encodeURIComponent(GQ) + "&format=json";
   const artUrl = base + "&mode=artlist&maxrecords=40&sort=datedesc&timespan=2d";
   let seed = null;
-  let tone = parseTone(await textOf(base + "&mode=timelinetone&timespan=3d", T1));
+  let tone = parseTone(await textOf(base + "&mode=timelinetone&timespan=3d", T1, diag, "tone"));
   let toneAt = Date.now(), headsAt = Date.now();      // when each part was really fetched, so a fallback never looks fresh
   if (tone.length) { LAST.tone = tone; LAST.toneAt = toneAt; } else { tone = LAST.tone || []; toneAt = LAST.toneAt; }
   await sleep(GAP);
-  let heads = parseHeads(await textOf(artUrl, T2));
-  if (!heads.length && Date.now() - t0 < 25000) { await sleep(GAP); heads = parseHeads(await textOf(artUrl, T2)); }
+  let heads = parseHeads(await textOf(artUrl, T2, diag, "headlines"));
+  if (!heads.length && Date.now() - t0 < 25000) { await sleep(GAP); heads = parseHeads(await textOf(artUrl, T2, diag, "headlines retry")); }
   let stale = false;
   if (heads.length) { LAST.heads = heads; LAST.headsAt = headsAt; }
   else {
