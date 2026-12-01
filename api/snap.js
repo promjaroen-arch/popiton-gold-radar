@@ -52,7 +52,7 @@ async function calendar() {
 const GQ = '(war OR missile OR airstrike OR sanctions OR invasion OR ceasefire OR "strait of hormuz" OR "red sea")';
 // GDELT is slow and allows one request per ~5 s. Budget: tone <= T1, gap, headlines <= T2 (+ one retry), all under the 60 s function limit.
 const GAP = Number(process.env.SNAP_GAP_MS) || 5300;
-const T1 = Number(process.env.SNAP_TIMEOUT_MS) || 9000, T2 = Math.round(T1 * 1.35);
+const T1 = Number(process.env.SNAP_TIMEOUT_MS) || 18000, T2 = Math.round(T1 * 1.35);   // 18 + 5.3 + 24 s stays inside the 60 s limit
 const LAST = { tone: null, toneAt: 0, heads: null, headsAt: 0 };            // last good parts kept in this function instance
 
 async function textOf(url, ms, diag, label) {
