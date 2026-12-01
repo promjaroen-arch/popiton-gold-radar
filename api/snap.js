@@ -27,7 +27,7 @@ async function fred(req, diag) {
       });
       diag[id] = `ok ${obs.length} rows in ${Date.now() - t0} ms`;
       if (obs.length) out[id] = { label, unit, freq, obs: obs.slice(-keep) };
-    } catch (e) { diag[id] = `${e && e.name || "error"}: ${String(e && e.message || e).slice(0, 80)} after ${Date.now() - t0} ms`; }
+    } catch (e) { const c = e && e.cause; diag[id] = `${e && e.name || "error"}: ${String(e && e.message || e).slice(0, 60)} | cause ${c ? [c.code, c.errno, c.syscall, c.hostname, String(c.message || "").slice(0, 60)].filter(Boolean).join(" ") : "none"} after ${Date.now() - t0} ms`; }
   }));
   if (!out.DFII10) return null;
   return { source: "FRED (fredgraph.csv)", fetchedAt: Date.now(), series: out };
