@@ -423,7 +423,7 @@ th{background:var(--surface-2);color:var(--gold-ink)}
   .cd-seg{min-width:42px}.cd-seg b{font-size:19px}
   .oc .arw{font-size:22px}.oc .res{font-size:12px}.oc{padding:9px 4px 10px}
 }
-@media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.hero-grid{grid-template-columns:1fr}}
 
 .card{
   background:var(--surface);
@@ -846,6 +846,41 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   padding:13px 15px;font-size:13.5px;line-height:1.6;margin-bottom:14px;
 }
 .banner b{display:block;font-family:var(--font-display);margin-bottom:3px;font-size:14px}
+
+/* hero: spot price and Thai baht price stacked in one column */
+.hero-col{display:grid;gap:14px;min-width:0}
+#thai-card .th-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+@media (max-width:620px){
+  .hero-col{gap:10px}
+  #thai-card .th-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  #thai-card .card-hd{margin-bottom:2px}
+  #thai-card .th-val{font-size:30px}
+  #thai-card .th-box{padding:6px 10px;margin:0}
+  #thai-card .th-box small{display:none}
+}
+/* release history as cards: 2 columns on a phone, 4 on a tablet */
+.ha-list{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:720px){.ha-list{grid-template-columns:1fr 1fr}}
+.ha{border:1px solid var(--line-soft);background:var(--surface);border-radius:12px;padding:12px 13px;min-width:0}
+.ha-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin:0 0 9px}
+.ha-hd b{font-family:var(--font-display);font-size:15px}
+.ha-hd .when{font:11.5px var(--font-mono);color:var(--muted)}
+.ha-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ha-grid>div{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:8px;padding:7px 9px;min-width:0}
+.ha-grid small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.03em}
+.ha-grid strong{display:block;font:600 13.5px var(--font-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ha-grid em{display:block;font:600 11.5px var(--font-mono);font-style:normal;color:var(--muted)}
+.ha-grid .up strong,.ha-grid .up em{color:var(--bull)}.ha-grid .down strong,.ha-grid .down em{color:var(--bear)}
+.ha-vd{margin:9px 0 0;font-size:13px;font-weight:600;color:var(--gold-ink)}
+/* explanations gathered at the bottom of each page */
+.expl{margin:22px 0 4px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
+.expl>summary{cursor:pointer;list-style:none;padding:12px 14px;font:600 13.5px var(--font-display);color:var(--gold-ink);display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.expl>summary::-webkit-details-marker{display:none}
+.expl>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.expl[open]>summary::after{transform:rotate(-135deg)}
+.expl-body{padding:0 14px 12px;display:grid;gap:10px}
+.expl-item b{display:block;font-size:12px;color:var(--fg);margin-bottom:2px}
+.expl-item p,.expl-item .note{margin:0 0 4px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -901,6 +936,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   <div class="hero">
     <div class="hero-grid">
 
+      <div class="hero-col">
       <div class="card">
         <div class="card-hd">
           <h2>ราคาทองคำ (Spot)</h2>
@@ -919,6 +955,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         <div id="spark"></div>
         <div class="rangebar" id="rangebar"></div>
         <p class="note" id="g-note">หน่วย: ดอลลาร์สหรัฐฯ ต่อทรอยออนซ์ · ราคา Spot ไม่ใช่ราคาทองในประเทศไทย</p>
+      </div>
+      <div class="card" id="thai-card"><p class="note" id="thai-msg">กำลังโหลดอัตราแลกเปลี่ยน…</p></div>
       </div>
 
       <div class="card">
@@ -970,17 +1008,6 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <div class="card" id="sum-card"><p class="note" style="margin:0">กำลังคำนวณ…</p></div>
     </div>
     <div class="card" id="mx-card" style="margin-top:12px"></div>
-  </section>
-
-  <!-- ============ THAI GOLD ============ -->
-  <section id="thai-sec">
-    <div class="sec-hd">
-      <h2>ราคาทองคำไทย (ประมาณการ)</h2>
-      <p>คำนวณจากทองโลก × อัตราแลกเปลี่ยนบาท — แยกให้เห็นว่าราคาขยับเพราะทองหรือเพราะค่าเงิน</p>
-    </div>
-    <div class="card" id="thai-card">
-      <p class="note" style="margin:0" id="thai-msg">กำลังโหลดอัตราแลกเปลี่ยน…</p>
-    </div>
   </section>
 
   <!-- ============ CHART ============ -->
@@ -3013,35 +3040,37 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       return;
     }
     host.textContent = "";
-    var sc = document.createElement("div"); sc.className = "tbl-scroll";
-    var tb = document.createElement("table");
-    var hr = document.createElement("tr");
-    ["เหตุการณ์","เวลาประกาศ","Consensus","คุณคาด","ค่าจริง","ทอง ก่อน → หลัง","ผล"].forEach(function(h){
-      var th = document.createElement("th"); th.textContent = h; hr.appendChild(th);
-    });
-    tb.appendChild(hr);
+    var list = document.createElement("div"); list.className = "ha-list";
     rows.forEach(function(h){
-      var tr = document.createElement("tr");
-      function td(txt, mono, cls2){
-        var c = document.createElement("td");
-        if (mono) c.className = "n";
-        if (cls2) c.className = (c.className ? c.className + " " : "") + cls2;
-        c.textContent = txt; tr.appendChild(c); return c;
+      var card = document.createElement("article"); card.className = "ha";
+      var hd = document.createElement("header"); hd.className = "ha-hd";
+      var nm = document.createElement("b"); nm.textContent = h.name || h.eventId;
+      var wh = document.createElement("span"); wh.className = "when"; wh.textContent = h.whenMs ? timeTH(h.whenMs) : "—";
+      hd.appendChild(nm); hd.appendChild(wh); card.appendChild(hd);
+      var grid = document.createElement("div"); grid.className = "ha-grid";
+      function cell(label, txt, cls2, sub){
+        var c = document.createElement("div"); if (cls2) c.className = cls2;
+        var l = document.createElement("small"); l.textContent = label;
+        var v = document.createElement("strong"); v.textContent = txt;
+        c.appendChild(l); c.appendChild(v);
+        if (sub){ var e = document.createElement("em"); e.textContent = sub; c.appendChild(e); }
+        grid.appendChild(c);
       }
-      td(h.name || h.eventId);
-      td(h.whenMs ? timeTH(h.whenMs) : "—", true);
-      td(h.consensus == null ? "—" : fmt(h.consensus,2) + " " + (h.unit||""), true);
-      td(h.forecast == null ? "—" : fmt(h.forecast,2) + " " + (h.unit||""), true);
+      var u = h.unit || "";
+      cell("Consensus", h.consensus == null ? "—" : fmt(h.consensus,2) + " " + u);
+      cell("คุณคาด", h.forecast == null ? "—" : fmt(h.forecast,2) + " " + u);
       var act = (h.actual == null) ? h.actualAuto : h.actual;
-      td(act == null ? "รอข้อมูล" : fmt(act,2) + " " + (h.unit||"")
-         + (h.actual == null && h.actualAuto != null ? " (อัตโนมัติ · " + (h.actualAutoSrc || "ซีรีส์ข้อมูล") + ")" : ""), true);
+      cell("ค่าจริง", act == null ? "รอข้อมูล" : fmt(act,2) + " " + u, "",
+           (h.actual == null && h.actualAuto != null) ? "อัตโนมัติ · " + (h.actualAutoSrc || "ซีรีส์ข้อมูล") : "");
       var mv = null;
       if (h.preGold != null && h.postGold != null) mv = (h.postGold - h.preGold) / h.preGold * 100;
-      td(h.preGold == null ? "ไม่ได้บันทึก"
-         : fmt(h.preGold,2) + (h.postGold == null ? " → รอ" : " → " + fmt(h.postGold,2)
-           + "  (" + sign(mv,2,"%") + ")"), true, mv === null ? "" : (mv > 0 ? "up" : mv < 0 ? "down" : ""));
+      cell("ทอง ก่อน → หลัง",
+           h.preGold == null ? "ไม่ได้บันทึก" : fmt(h.preGold,2) + (h.postGold == null ? " → รอ" : " → " + fmt(h.postGold,2)),
+           mv === null ? "" : (mv > 0 ? "up" : mv < 0 ? "down" : ""),
+           mv === null ? "" : sign(mv,2,"%"));
+      card.appendChild(grid);
       var ref = (h.forecast == null) ? h.consensus : h.forecast;
-      var verdict = "—";
+      var verdict = "";
       if (act != null && ref != null && h.scale){
         var imp = ((act - ref) / h.scale) * (h.goldSign || -1);
         verdict = (Math.abs(imp) < 0.3 ? "ตามคาด" : (imp > 0 ? "ควรหนุนราคาทองคำ" : "ควรกดราคาทองคำ"));
@@ -3050,10 +3079,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
             : (((mv > 0) === (imp > 0)) ? " · ตรงทฤษฎี" : " · สวนทฤษฎี");
         }
       }
-      td(verdict);
-      tb.appendChild(tr);
+      if (verdict){ var vd = document.createElement("p"); vd.className = "ha-vd"; vd.textContent = verdict; card.appendChild(vd); }
+      list.appendChild(card);
     });
-    sc.appendChild(tb); host.appendChild(sc);
+    host.appendChild(list);
   }
 
   function renderSeriesHistory(){
@@ -4702,6 +4731,59 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     });
   }
   foldBlocks();
+
+
+  // ---- explanations live at the bottom of every page, so the top shows numbers first ----
+  // Static descriptions (.sec-hd > p, p.note) are moved into one "คำอธิบาย" fold per tab, labelled with the card they came from.
+  // Notes that carry data (fetch stamps, current readings, errors) stay where they are.
+  var KEEPNOTE = /^(กำลัง|ดึง |ตอนนี้|Tone ล่าสุด|คำค้น|ปฏิทินข่าว|กระแสข่าว|ดึงอัตรา|ดึงราคา|โหลด|ที่มา:|ยังไม่มี|ไม่มีข่าว|ไม่มีรอบ|ไม่มีกราฟ|ของ |อ่านข้อมูล|ต้องเปิด|\u26A0)/;
+  var KEEPID = {"thai-msg":1, "chart-msg":1};
+  function explFor(panel){
+    var d = panel.querySelector(":scope > details.expl");
+    if (!d){
+      d = document.createElement("details"); d.className = "expl";
+      var sm = document.createElement("summary"); sm.textContent = "คำอธิบายหน้านี้";
+      var bd = document.createElement("div"); bd.className = "expl-body";
+      d.appendChild(sm); d.appendChild(bd); panel.appendChild(d);
+    }
+    return d;
+  }
+  var relocating = false;
+  function relocateNotes(){
+    if (relocating) return; relocating = true;
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(panel){
+        var cands = panel.querySelectorAll(".sec-hd > p, p.note");
+        var ex = null;
+        Array.prototype.forEach.call(cands, function(el){
+          if (el.closest("details.expl") || el.closest(".ev") || el.closest("dialog")) return;
+          var t = (el.textContent || "").trim();
+          if (!t || KEEPID[el.id] || KEEPNOTE.test(t)) return;
+          if (el.closest(".sec-hd") == null && el.closest("#geo-root, #events, #hist-rel, #hist-auto, #hist-series, .card, section") == null) return;
+          ex = ex || explFor(panel);
+          var hostEl = el.closest(".card, .geo-card, .hist-block, .rel-card, section, .sec-hd");
+          var h = hostEl && hostEl.querySelector("h2, h3");
+          var label = (el.closest(".sec-hd") ? el.closest(".sec-hd").querySelector("h2") : h);
+          label = label ? label.textContent.trim().replace(/\s+/g, " ").slice(0, 60) : "ทั่วไป";
+          var key = label + "|" + t.slice(0, 18);
+          var body = ex.querySelector(".expl-body"), item = null;
+          Array.prototype.forEach.call(body.children, function(c){ if (c.getAttribute("data-k") === key) item = c; });
+          if (item){ el.parentNode && el.parentNode.removeChild(el); item.replaceChild(el, item.lastChild); }
+          else {
+            item = document.createElement("div"); item.className = "expl-item"; item.setAttribute("data-k", key);
+            var b = document.createElement("b"); b.textContent = label; item.appendChild(b); item.appendChild(el); body.appendChild(item);
+          }
+        });
+        if (ex){ ex.querySelector("summary").textContent = "คำอธิบายหน้านี้ (" + ex.querySelectorAll(".expl-item").length + ")"; }
+      });
+    } finally { relocating = false; }
+  }
+  (function(){
+    var tm = null;
+    function later(){ clearTimeout(tm); tm = setTimeout(relocateNotes, 200); }
+    try { new MutationObserver(function(){ if (!relocating) later(); }).observe(document.querySelector("main") || document.body, {childList:true, subtree:true}); } catch(e){}
+    later();
+  })();
 
   // overview: the catalyst card stays open; the summary and scenario cards fold behind their headings
   function foldSplit(){
