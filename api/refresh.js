@@ -37,7 +37,7 @@ function fillFor(h, bars, now) {                 // -> patch with only the field
 }
 
 // ---- checker: how healthy is the stored feed? ----
-const WANTED_MS = 7 * 86400000;                       // stop refreshing things nobody has asked for in a week
+const WANTED_MS = 36 * 3600000;                       // stop refreshing what nobody asked for in 36 h (history queries carry a date range, so each day makes a new record)
 function review(rows, now) {
   const items = rows.map(r => { const v = r.value || {}, life = (Number(v.ttl) || 3600) * 1000, age = now - Number(v.at || 0);
     return { id: r.key, name: (v.srv || "?") + " " + (v.tool || "") + " " + JSON.stringify(v.input || {}).slice(0, 60), age, life, ratio: age / life, fails: Number(v.fails) || 0, err: v.lastErr || "", wanted: now - Number(v.seenAt || v.at || 0) < WANTED_MS, v }; });
