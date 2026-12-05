@@ -889,6 +889,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .hv-mark{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--font-display);border:1.5px solid}
 .hv-mark.ok{color:var(--bull);background:var(--bull-bg);border-color:#a9d5bd}
 .hv-mark.bad{color:var(--bear);background:#fbe9e6;border-color:#e3b3ac}
+.hv-mark.na{color:#8a6a1f;background:rgba(255,248,232,.8);border-style:dashed;border-color:#c9a64f}
 .hv-mark.neu{color:var(--muted);background:var(--surface);border-color:var(--line)}
 
 /* ---- signal board: forecast vs actual, then data -> theory -> gold ---- */
@@ -1046,6 +1047,14 @@ body{background:transparent!important}
 .tv-sel button[aria-pressed="true"]{background:linear-gradient(135deg,#f6e2af,#e4be55);color:#3b2a05}
 .tv-fail{padding:24px 14px;text-align:center;color:var(--muted);font-size:13px}
 #thai-card:has(#thai-msg){display:none}
+
+/* ---- calmer backdrop: much softer yellow/orange ---- */
+.liquid-canvas{background:radial-gradient(circle at 12% 8%,rgba(235,206,134,.16) 0%,transparent 48%),radial-gradient(circle at 88% 14%,rgba(167,214,196,.26) 0%,transparent 45%),radial-gradient(circle at 50% 95%,rgba(226,195,138,.12) 0%,transparent 55%),linear-gradient(180deg,#f7f5f0 0%,#f2efe7 55%,#eeeadf 100%)}
+.liquid-blob{opacity:.55}
+.liquid-blob.b1{background:radial-gradient(circle,rgba(229,190,100,.34),rgba(246,226,175,.03))}
+.liquid-blob.b2{background:radial-gradient(circle,rgba(90,190,160,.42),rgba(214,240,230,.04))}
+.liquid-blob.b3{background:radial-gradient(circle,rgba(214,180,110,.2),rgba(244,236,214,.03))}
+.liquid-canvas::after{background:radial-gradient(circle,rgba(120,165,225,.38),transparent 70%)}
 </style>
 </head>
 <body>
@@ -3307,9 +3316,9 @@ body{background:transparent!important}
       var ref = (h.consensus != null) ? h.consensus : h.forecast;
       var haImp = (act != null && ref != null && h.scale) ? ((act - ref) / h.scale) * (h.goldSign || -1) : null;
       var haState = "neu", haWhy = "";
-      if (haImp === null) haWhy = act == null ? "ยังไม่มีค่าจริง" : "ไม่มีค่าคาดให้เทียบ";
+      if (haImp === null){ haState = "na"; haWhy = act == null ? "ยังไม่มีค่าจริง" : "ไม่มีค่าคาดให้เทียบ"; }
       else if (Math.abs(haImp) < 0.3) haWhy = "ค่าจริงใกล้ค่าคาด (ส่วนต่างต่ำกว่า 0.3 หน่วย)";
-      else if (mv === null) haWhy = "ยังไม่มีราคาทองก่อน/หลังประกาศ";
+      else if (mv === null){ haState = "na"; haWhy = "ยังไม่มีราคาทองก่อน/หลังประกาศ"; }
       else if (Math.abs(mv) < 0.15) haWhy = "ราคาทองแทบไม่ขยับ (ต่ำกว่า 0.15%) — Price in แล้ว";
       else haState = ((mv > 0) === (haImp > 0)) ? "ok" : "bad";
       card.appendChild(hvMark(haState));
@@ -3388,9 +3397,9 @@ body{background:transparent!important}
   var FLAT_PCT = 0.10;
   // tick / cross in the card corner: did the price move the way the theory pointed?
   function hvMark(state){
-    var m = elx("span", "hv-mark " + state, state === "ok" ? "\u2713" : (state === "bad" ? "\u2717" : "\u2013"));
+    var m = elx("span", "hv-mark " + state, state === "ok" ? "\u2713" : (state === "bad" ? "\u2717" : (state === "na" ? "?" : "\u2013")));
     m.setAttribute("role", "img");
-    m.setAttribute("aria-label", state === "ok" ? "ราคาไปตามที่หลักการชี้" : (state === "bad" ? "ราคาสวนทางหลักการ" : "ยังสรุปไม่ได้ว่าตามหลักการหรือไม่"));
+    m.setAttribute("aria-label", state === "ok" ? "ราคาไปตามที่หลักการชี้" : (state === "bad" ? "ราคาสวนทางหลักการ" : (state === "na" ? "ยังไม่มีราคาทองรอบนี้ จึงยังเฉลยไม่ได้" : "ไม่นับ: ค่าจริงใกล้ค่าคาด หรือราคาแทบไม่ขยับ")));
     return m;
   }
   var HVIO = null;
@@ -3438,6 +3447,7 @@ body{background:transparent!important}
         o.d2 = imp > 0 ? "u" : "d"; o.d2t = "ถ้า" + o.d1t + "\n" + (imp > 0 ? "ทองขึ้น" : "ทองลง");
       }
     }
+    if (mv == null && act != null) o.d3t = "ไม่ได้บันทึกราคา";
     if (mv != null){
       if (Math.abs(mv) < flatPct){ o.d3 = "n"; o.d3t = "นิ่ง " + sign(mv, 2, "%"); }
       else { o.d3 = mv > 0 ? "u" : "d"; o.d3t = sign(mv, 2, "%"); }
@@ -3450,7 +3460,7 @@ body{background:transparent!important}
     e.textContent = d <= 0 ? "วันนี้" : "ผ่านมา " + d + " วัน";
     return e;
   }
-  function hvState(kind){ return kind === "follow" ? "ok" : (kind === "against" ? "bad" : "neu"); }
+  function hvState(kind){ return kind === "follow" ? "ok" : (kind === "against" ? "bad" : (kind === "none" ? "na" : "neu")); }
   function hvCond(state, imp, mv, mvLabel, why, ref){
     var t = "";
     if (state === "ok" || state === "bad"){
