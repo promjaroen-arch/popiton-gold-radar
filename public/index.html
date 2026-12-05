@@ -25,19 +25,19 @@
   --line-soft:#e9e2d4;
   --fg:#222622;
   --fg-dim:#4b504a;
-  --muted:#6c7067;
+  --muted:#5c6057;
   --gold:#b8861c;
   --gold-bright:#e4be55;
   --gold-dim:#d6b86f;
   --gold-ink:#7d5c0f;
-  --bull:#1b7f55;
+  --bull:#167049;
   --bull-dim:#bfe0cf;
   --bull-bg:#e6f3ec;
   --bear:#bf3a2c;
   --bear-bg:#fbe9e5;
-  --warn:#9a6a10;
+  --warn:#85590b;
   --warn-bg:#f8eed6;
-  --neutral:#707a72;
+  --neutral:#5d675f;
   --font-display:"IBM Plex Sans Thai","IBM Plex Sans",system-ui,sans-serif;
   --font-body:"IBM Plex Sans Thai","IBM Plex Sans",system-ui,-apple-system,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
@@ -589,7 +589,7 @@ td.n{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:
 
 footer{border-top:1px solid var(--line);margin-top:10px;padding-block:22px 34px}
 footer p{margin:0 0 9px;font-size:12px;color:var(--muted);line-height:1.7}
-footer .mark{font-family:var(--font-display);letter-spacing:.14em;font-size:12px;color:var(--gold-dim);text-transform:uppercase;font-weight:600}
+footer .mark{font-family:var(--font-display);letter-spacing:.14em;font-size:12px;color:var(--gold-ink);text-transform:uppercase;font-weight:600}
 
 /* ---------- event radar ---------- */
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
@@ -635,7 +635,7 @@ footer .mark{font-family:var(--font-display);letter-spacing:.14em;font-size:12px
 .cd-seg b{font-family:var(--font-mono);font-size:23px;font-weight:600;line-height:1;
   font-variant-numeric:tabular-nums;color:var(--gold-ink)}
 .cd-seg span{font-size:9.5px;color:var(--muted);letter-spacing:.07em;margin-top:4px}
-.cd-sep{font-family:var(--font-mono);font-size:19px;color:var(--gold-dim);padding-bottom:15px}
+.cd-sep{font-family:var(--font-mono);font-size:19px;color:var(--gold-ink);padding-bottom:15px}
 .cdown.u-hour .cd-seg{border-color:#e0c78c;background:#fbf5e5}
 .cdown.u-hour .cd-seg b{color:var(--warn)}
 .cdown.u-min .cd-seg{border-color:#e8b3aa;background:#f9e3de}
@@ -1398,7 +1398,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
   <footer>
     <p><strong style="color:var(--fg)">หน้านี้เป็นเครื่องมือช่วยอ่านภาพรวม ไม่ใช่คำแนะนำการลงทุน</strong> คะแนนที่แสดงคือการให้น้ำหนักเชิงกลไกจากข้อมูลตลาดในขณะนั้น ไม่ได้รวมข่าวเชิงคุณภาพ ภูมิรัฐศาสตร์ หรือถ้อยแถลงของ Fed ซึ่งต้องใช้วิจารณญาณของผู้เทรดเอง — ตัดสินใจทุกครั้งด้วยแผนการเทรดและการบริหารความเสี่ยงของคุณเอง</p>
-    <p class="mark"><strong style="color:var(--gold-bright);font-size:15px;letter-spacing:.18em">POPITON</strong>
+    <p class="mark"><strong style="color:var(--gold-ink);font-size:15px;letter-spacing:.18em">POPITON</strong>
       &nbsp;· TTBB Trader · Beyond the Loss</p>
   </footer>
 </main>
@@ -1747,7 +1747,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var d = "", i;
     for (i = 0; i < pts.length; i++) d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(pts[i].v).toFixed(1) + " ";
     var rise = pts[pts.length-1].v >= pts[0].v;
-    var col = rise ? "#1b7f55" : "#bf3a2c";
+    var col = rise ? "#167049" : "#bf3a2c";
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -2224,6 +2224,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     $("v-conf-bar").style.background = macro.conf === null ? "var(--muted)"
       : (macro.conf >= 70 ? "var(--bull)" : (macro.conf >= 50 ? "var(--gold)" : "var(--bear)"));
     try { renderSplit(sig, macro, tilt, vol); } catch(e){ console.error(e); }
+    try { foldSplit(); } catch(e){}
 
     // alerts
     var ae = $("alerts"); ae.textContent = "";
@@ -2593,7 +2594,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     var last = pts[pts.length-1], first = pts[0];
     var diff = last.v - first.v;
-    var col = diff >= 0 ? "#1b7f55" : "#bf3a2c";
+    var col = diff >= 0 ? "#167049" : "#bf3a2c";
 
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns,"svg");
@@ -2621,7 +2622,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       svg.appendChild(ln);
       var tl = document.createElementNS(ns,"text");
       tl.setAttribute("x", ML+iw+8); tl.setAttribute("y", (y+4).toFixed(1));
-      tl.setAttribute("fill","#6c7067"); tl.setAttribute("font-size","12");
+      tl.setAttribute("fill","#5c6057"); tl.setAttribute("font-size","12");
       tl.setAttribute("font-family","IBM Plex Mono, monospace");
       tl.textContent = fmt(gv,0);
       svg.appendChild(tl);
@@ -2647,7 +2648,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var t = document.createElementNS(ns,"text");
       t.setAttribute("x", X(e[1]).toFixed(1));
       t.setAttribute("y", H - 8);
-      t.setAttribute("fill","#6c7067"); t.setAttribute("font-size","12");
+      t.setAttribute("fill","#5c6057"); t.setAttribute("font-size","12");
       t.setAttribute("font-family","IBM Plex Mono, monospace");
       t.setAttribute("text-anchor", e[2]);
       t.textContent = e[0].t;
@@ -4556,7 +4557,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
                           stroke:"#fffdf9", "stroke-width":"3", "paint-order":"stroke", "font-weight":"600"});
       t.textContent = l[2];
     });
-    var tc = el("text", {x:4, y:"12", "font-size":"10", fill:"#6c7067", stroke:"#fffdf9", "stroke-width":"3", "paint-order":"stroke"});
+    var tc = el("text", {x:4, y:"12", "font-size":"10", fill:"#5c6057", stroke:"#fffdf9", "stroke-width":"3", "paint-order":"stroke"});
     tc.textContent = "ปกติ · ข่าวผ่อนคลาย ▼ กดราคาทองคำ";
     // data line
     var d = "";
@@ -4699,6 +4700,21 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   }
   foldBlocks();
 
+  // overview: the catalyst card stays open; the summary and scenario cards fold behind their headings
+  function foldSplit(){
+    ["sum-card","mx-card"].forEach(function(id){
+      var b = $(id); if (!b) return;
+      var hd = b.querySelector(".card-hd"); if (!hd) return;
+      b.classList.add("fold"); hd.classList.add("blk-hd");
+      hd.setAttribute("role","button"); hd.tabIndex = 0;
+      var key = "split:" + id;
+      function set(open){ FOLDOPEN[key] = open; b.classList.toggle("closed", !open); hd.setAttribute("aria-expanded", open ? "true" : "false"); }
+      set(key in FOLDOPEN ? FOLDOPEN[key] : (id === "sum-card"));
+      hd.addEventListener("click", function(){ set(b.classList.contains("closed")); });
+      hd.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); set(b.classList.contains("closed")); } });
+    });
+  }
+
   // ---- official-source news (api/feeds) ----
   function loadOfficial(){
     var box = $("official-block"), list = $("official-list");
@@ -4752,7 +4768,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var pb = elx("div"); pb.appendChild(elx("strong", null, ts.head)); pb.appendChild(elx("span", null, ts.sub));
         pill.appendChild(pb); tc.appendChild(pill);
         var key = elx("div", "tone-key");
-        [["#bf3a2c", "ต่ำกว่า −3.0 = รุนแรง ▲ หนุนราคาทองคำ"], ["#b07d12", "−3.0 ถึง −2.5 = เฝ้าระวัง"], ["#6c7067", "สูงกว่า −2.5 = ปกติ · ดีขึ้นเร็ว ▼ กดราคาทองคำ"]].forEach(function(k){
+        [["#bf3a2c", "ต่ำกว่า −3.0 = รุนแรง ▲ หนุนราคาทองคำ"], ["#b07d12", "−3.0 ถึง −2.5 = เฝ้าระวัง"], ["#5c6057", "สูงกว่า −2.5 = ปกติ · ดีขึ้นเร็ว ▼ กดราคาทองคำ"]].forEach(function(k){
           var it = elx("span"); var sw = elx("i"); sw.style.background = k[0]; it.appendChild(sw); it.appendChild(document.createTextNode(k[1])); key.appendChild(it);
         });
         tc.appendChild(key);
