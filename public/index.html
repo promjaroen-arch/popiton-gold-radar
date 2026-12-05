@@ -889,6 +889,47 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .hv-mark.ok{color:var(--bull);background:var(--bull-bg);border-color:#a9d5bd}
 .hv-mark.bad{color:var(--bear);background:#fbe9e6;border-color:#e3b3ac}
 .hv-mark.neu{color:var(--muted);background:var(--surface);border-color:var(--line)}
+
+/* ---- signal board: forecast vs actual, then data -> theory -> gold ---- */
+.hv-mark{width:40px;height:40px;top:9px;right:9px;font-size:23px;font-weight:800;border-width:2px;position:absolute}
+.hv-mark.ok{background:radial-gradient(circle at 30% 25%,#d8f6e4,#8fdcb0);border-color:#0f7a4a;color:#0b6a3f;animation:hvPop .6s cubic-bezier(.2,1.6,.4,1) both,hvGlowG 2.2s .6s ease-out 2}
+.hv-mark.bad{background:radial-gradient(circle at 30% 25%,#fde0dc,#f1a39b);border-color:#c0392b;color:#a62a1c;animation:hvShake .6s ease both,hvGlowR 2.2s .6s ease-out 2}
+.ha-hd,.rel-hd{padding-right:48px}
+.hvb{margin:10px 0 8px;padding:10px;border-radius:14px;color:#fff;background:radial-gradient(120% 90% at 0% 0%,#1b2f6b 0%,#0c1633 55%,#07130f 100%);box-shadow:inset 0 0 0 1px #ffffff22,0 4px 14px #0a1a3a33}
+.hvb-cmp{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.hvb-t{flex:1;min-width:0;border-radius:12px;padding:6px 8px;text-align:center;position:relative;overflow:hidden}
+.hvb-t small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.2px}
+.hvb-t b{display:block;font:800 clamp(17px,5.2vw,22px)/1.2 ui-monospace,Menlo,monospace;text-shadow:0 0 12px currentColor;white-space:nowrap}
+.hvb-fc{background:linear-gradient(160deg,#ffd45a,#c78a08 60%,#7a4e00);box-shadow:0 0 0 1.5px #ffe08a,0 0 14px #f5b82a88;color:#fff6d6}
+.hvb-ac{background:linear-gradient(160deg,#5aa8ff,#1c55c4 60%,#0c2a73);box-shadow:0 0 0 1.5px #9fcbff,0 0 14px #3b86ff88;color:#e8f3ff}
+.hvb-t::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%)}
+.in .hvb-t::after{animation:hvSweep 1.4s .3s ease-out 1}
+.hvb-vs{width:50px;flex:none;text-align:center;font-size:10.5px;font-weight:700;line-height:1.25;color:#cfe3ff}
+.hvb-vs i{display:block;font-style:normal;font-size:18px;letter-spacing:-3px;color:#6df0a8;animation:hvNudge 1.2s ease-in-out infinite}
+.hvb-flow{display:flex;gap:4px;align-items:stretch}
+.hvb-s{flex:1;min-width:0;border-radius:11px;overflow:hidden;text-align:center;padding-bottom:6px;opacity:0;transform:translateY(8px)}
+.in .hvb-s{animation:hvRise .5s ease-out forwards}
+.in .hvb-s:nth-child(3){animation-delay:.18s}.in .hvb-s:nth-child(5){animation-delay:.36s}
+.hvb-s em{display:block;font-style:normal;font-size:10.5px;font-weight:800;padding:3px 2px;margin-bottom:3px;color:#fff;letter-spacing:.2px}
+.hvb-s1{background:linear-gradient(170deg,#3a1d7a,#1d0f45);box-shadow:0 0 0 1.5px #a07cf0,0 0 12px #8b5cf666}.hvb-s1 em{background:linear-gradient(90deg,#8b5cf6,#5b34c4)}
+.hvb-s2{background:linear-gradient(170deg,#7a3d06,#3f1f02);box-shadow:0 0 0 1.5px #f0a24a,0 0 12px #f08c1a66}.hvb-s2 em{background:linear-gradient(90deg,#f59a2a,#c26a07)}
+.hvb-s3{background:linear-gradient(170deg,#06605e,#032f33);box-shadow:0 0 0 1.5px #3fd6c8,0 0 12px #14c4b466}.hvb-s3 em{background:linear-gradient(90deg,#18b8a8,#0a7f84)}
+.hvb-y{display:block;font-size:24px;line-height:1.15;font-weight:800;text-shadow:0 0 10px currentColor}
+.hvb-y.u{color:#4cf09a}.hvb-y.d{color:#ff6b5e}.hvb-y.n,.hvb-y.q{color:#c9ced8}
+.in .hvb-y.u{animation:hvBobU 1.6s 1s ease-in-out infinite}.in .hvb-y.d{animation:hvBobD 1.6s 1s ease-in-out infinite}
+.hvb-s b{display:block;font-size:12px;font-weight:700;color:#fff}
+.hvb-u{font-size:11px;font-weight:700;opacity:.85;text-shadow:none}
+.hvb-ar{align-self:center;color:#ffd45a;font-size:16px;font-weight:800}
+@keyframes hvPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
+@keyframes hvShake{0%{transform:scale(0)}40%{transform:scale(1.2)}55%{transform:translateX(-5px)}70%{transform:translateX(5px)}85%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes hvGlowG{0%{box-shadow:0 0 0 0 #0f7a4a77}100%{box-shadow:0 0 0 14px #0f7a4a00}}
+@keyframes hvGlowR{0%{box-shadow:0 0 0 0 #c0392b77}100%{box-shadow:0 0 0 14px #c0392b00}}
+@keyframes hvSweep{to{transform:translateX(120%)}}
+@keyframes hvNudge{50%{transform:translateX(4px)}}
+@keyframes hvRise{to{opacity:1;transform:none}}
+@keyframes hvBobU{50%{transform:translateY(-3px)}}
+@keyframes hvBobD{50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.hv-mark,.hvb-vs i,.in .hvb-t::after,.in .hvb-y{animation:none!important}.hvb-s{opacity:1;transform:none;animation:none!important}}
 .hv-cond{margin:8px 0 10px;font-size:11.5px;line-height:1.55;color:var(--muted)}
 </style>
 </head>
@@ -3077,7 +3118,6 @@ a.lnk .ext{opacity:.65;margin-left:3px}
            h.preGold == null ? "ไม่ได้บันทึก" : fmt(h.preGold,2) + (h.postGold == null ? " → รอ" : " → " + fmt(h.postGold,2)),
            mv === null ? "" : (mv > 0 ? "up" : mv < 0 ? "down" : ""),
            mv === null ? "" : sign(mv,2,"%"));
-      card.appendChild(grid);
       var ref = (h.consensus != null) ? h.consensus : h.forecast;
       var haImp = (act != null && ref != null && h.scale) ? ((act - ref) / h.scale) * (h.goldSign || -1) : null;
       var haState = "neu", haWhy = "";
@@ -3087,6 +3127,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       else if (Math.abs(mv) < 0.15) haWhy = "ราคาทองแทบไม่ขยับ (ต่ำกว่า 0.15%) — Price in แล้ว";
       else haState = ((mv > 0) === (haImp > 0)) ? "ok" : "bad";
       card.appendChild(hvMark(haState));
+      var hbo = hvDirs(act, ref, haImp, mv, 0.15);
+      hbo.fc = ref == null ? "—" : fmt(ref, 2) + " " + u; hbo.ac = act == null ? "รอข้อมูล" : fmt(act, 2) + " " + u;
+      hbo.fcLbl = h.consensus != null ? "Consensus" : "คุณคาด";
+      card.appendChild(hvBoard(hbo));
       var verdict = "";
       if (act != null && ref != null && h.scale){
         var imp = ((act - ref) / h.scale) * (h.goldSign || -1);
@@ -3099,6 +3143,9 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       if (verdict){ var vd = document.createElement("p"); vd.className = "ha-vd"; vd.textContent = verdict; card.appendChild(vd); }
       card.appendChild(hvCond(haState, haImp, mv, "หลังประกาศ", haWhy,
         ref == null ? "" : (h.consensus != null ? "Consensus ของตลาด " : "ค่าที่คุณกรอก ") + fmt(ref, 2) + " " + u));
+      var dt = document.createElement("details"); dt.className = "ev-more";
+      var sm = document.createElement("summary"); sm.textContent = "ดูตัวเลขทั้งหมด: Consensus · คุณคาด · ค่าจริง · ราคาทอง";
+      dt.appendChild(sm); dt.appendChild(grid); card.appendChild(dt);
       list.appendChild(card);
     });
     host.appendChild(list);
@@ -3157,6 +3204,56 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     m.setAttribute("role", "img");
     m.setAttribute("aria-label", state === "ok" ? "ราคาไปตามที่หลักการชี้" : (state === "bad" ? "ราคาสวนทางหลักการ" : "ยังสรุปไม่ได้ว่าตามหลักการหรือไม่"));
     return m;
+  }
+  var HVIO = null;
+  function hvWatch(el){
+    if (!("IntersectionObserver" in window)){ el.classList.add("in"); return; }
+    if (!HVIO) HVIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); HVIO.unobserve(e.target); } });
+    }, {threshold:.25});
+    HVIO.observe(el);
+  }
+  var HVSYM = {u:"\u25B2", d:"\u25BC", n:"\uFF1D", q:"?"};
+  // o: {fc, ac, rel, d1, d1t, d2, d2t, d3, d3t}  d* in u|d|n|q
+  function hvBoard(o){
+    var b = elx("div", "hvb");
+    var cmp = elx("div", "hvb-cmp");
+    function tile(cl, lbl, val){ var t = elx("div", "hvb-t " + cl); t.appendChild(elx("small", "", lbl)); var sp = String(val).split(" "), bb = elx("b", "", sp[0]);
+      if (sp.length > 1){ bb.appendChild(elx("span", "hvb-u", " " + sp.slice(1).join(" "))); }
+      t.appendChild(bb); return t; }
+    cmp.appendChild(tile("hvb-fc", o.fcLbl || "คาดไว้", o.fc));
+    var vs = elx("div", "hvb-vs"); vs.appendChild(elx("i", "", "\u00BB")); vs.appendChild(document.createTextNode(o.rel)); cmp.appendChild(vs);
+    cmp.appendChild(tile("hvb-ac", "ประกาศจริง", o.ac));
+    b.appendChild(cmp);
+    var fl = elx("div", "hvb-flow");
+    function step(cl, lbl, d, txt){
+      var st = elx("div", "hvb-s " + cl); st.appendChild(elx("em", "", lbl));
+      st.appendChild(elx("span", "hvb-y " + d, HVSYM[d])); st.appendChild(elx("b", "", txt)); return st;
+    }
+    fl.appendChild(step("hvb-s1", "ข้อมูลจริง", o.d1, o.d1t));
+    fl.appendChild(elx("span", "hvb-ar", "\u203A"));
+    fl.appendChild(step("hvb-s2", "หลักการชี้", o.d2, o.d2t));
+    fl.appendChild(elx("span", "hvb-ar", "\u203A"));
+    fl.appendChild(step("hvb-s3", "ราคาทองวิ่งจริง", o.d3, o.d3t));
+    b.appendChild(fl);
+    hvWatch(b);
+    return b;
+  }
+  function hvDirs(act, ref, imp, mv, flatPct){
+    var o = {d1:"q", d1t:"รอข้อมูล", d2:"q", d2t:"—", d3:"q", d3t:"—", rel:"รอ"};
+    if (act != null && ref != null && imp != null){
+      if (Math.abs(imp) < 0.3){ o.d1 = "n"; o.d1t = "ตามคาด"; o.d2 = "n"; o.d2t = "ไม่ชี้ทิศ"; o.rel = "ตามคาด"; }
+      else {
+        var hi = act > ref;
+        o.d1 = hi ? "u" : "d"; o.d1t = hi ? "สูงกว่าคาด" : "ต่ำกว่าคาด"; o.rel = o.d1t;
+        o.d2 = imp > 0 ? "u" : "d"; o.d2t = imp > 0 ? "ทองขึ้น" : "ทองลง";
+      }
+    }
+    if (mv != null){
+      if (Math.abs(mv) < flatPct){ o.d3 = "n"; o.d3t = "นิ่ง " + sign(mv, 2, "%"); }
+      else { o.d3 = mv > 0 ? "u" : "d"; o.d3t = sign(mv, 2, "%"); }
+    }
+    return o;
   }
   function hvState(kind){ return kind === "follow" ? "ok" : (kind === "against" ? "bad" : "neu"); }
   function hvCond(state, imp, mv, mvLabel, why, ref){
@@ -3231,6 +3328,9 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     card.appendChild(hd);
     var hvS = hvState(v.kind);
     card.appendChild(hvMark(hvS));
+    var bo = hvDirs(r.actual, r.forecast, v.imp, v.m15, FLAT_PCT);
+    bo.fc = relVal(r, "f"); bo.ac = r.actual == null ? "รอประกาศ" : relVal(r, "a"); bo.fcLbl = "ตลาดคาด";
+    card.appendChild(hvBoard(bo));
 
     var vd0 = elx("div", "rel-vd");                       // verdict first, numbers on demand
     vd0.appendChild(elx("span", "bd " + v.cls, v.label));
