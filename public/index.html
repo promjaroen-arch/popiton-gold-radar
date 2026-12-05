@@ -3257,7 +3257,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     function tile(cl, lbl, val){ var t = elx("div", "hvb-t " + cl); t.appendChild(elx("small", "", lbl)); var sp = String(val).split(" "), bb = elx("b", "", sp[0]);
       if (sp.length > 1){ bb.appendChild(elx("span", "hvb-u", " " + sp.slice(1).join(" "))); }
       t.appendChild(bb); return t; }
-    cmp.appendChild(tile("hvb-fc", o.fcLbl || "คาดไว้", o.fc));
+    cmp.appendChild(tile("hvb-fc", o.fcLbl || "คาดการณ์ไว้", o.fc));
     var vs = elx("div", "hvb-vs"); vs.appendChild(elx("i", "", "\u00BB")); vs.appendChild(document.createTextNode(o.rel)); cmp.appendChild(vs);
     cmp.appendChild(tile("hvb-ac", "ประกาศจริง", o.ac));
     b.appendChild(cmp);
@@ -3374,7 +3374,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var bo = hvDirs(r.actual, r.forecast, v.imp, v.m15, FLAT_PCT);
     bo.d3p = r.px.pre == null ? "" : fmt(r.px.pre,2) + (r.px.p15 == null ? "" : " → " + fmt(r.px.p15,2));
     bo.d1p = (r.actual != null && r.forecast != null) ? "คาด " + relVal(r,"f") + " · จริง " + relVal(r,"a") : "";
-    bo.fc = relVal(r, "f"); bo.ac = r.actual == null ? "รอประกาศ" : relVal(r, "a"); bo.fcLbl = "ตลาดคาด";
+    bo.fc = relVal(r, "f"); bo.ac = r.actual == null ? "รอประกาศ" : relVal(r, "a"); bo.fcLbl = "ตลาดคาดการณ์";
     card.appendChild(hvBoard(bo));
 
     var vd0 = elx("div", "rel-vd");                       // verdict first, numbers on demand
