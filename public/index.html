@@ -908,8 +908,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .hvb-vs{width:50px;flex:none;text-align:center;font-size:10.5px;font-weight:700;line-height:1.25;color:#cfe3ff}
 .hvb-vs i{display:block;font-style:normal;font-size:18px;letter-spacing:-3px;color:#6df0a8;animation:hvNudge 1.2s ease-in-out infinite}
 .hvb-flow{display:flex;gap:4px;align-items:stretch}
-.hvb-s{flex:1;min-width:0;border-radius:11px;overflow:hidden;text-align:center;padding-bottom:6px;opacity:0;transform:translateY(8px)}
-.in .hvb-s{animation:hvRise .5s ease-out forwards}
+.hvb-s{flex:1;min-width:0;border-radius:11px;overflow:hidden;text-align:center;padding-bottom:6px}
+.in .hvb-s{animation:hvRise .5s ease-out both}
 .in .hvb-s:nth-child(3){animation-delay:.18s}.in .hvb-s:nth-child(5){animation-delay:.36s}
 .hvb-s em{display:block;font-style:normal;font-size:10.5px;font-weight:800;padding:3px 2px;margin-bottom:3px;color:#fff;letter-spacing:.2px}
 .hvb-s1{background:linear-gradient(170deg,#3a1d7a,#1d0f45);box-shadow:0 0 0 1.5px #a07cf0,0 0 12px #8b5cf666}.hvb-s1 em{background:linear-gradient(90deg,#8b5cf6,#5b34c4)}
@@ -927,10 +927,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 @keyframes hvGlowR{0%{box-shadow:0 0 0 0 #c0392b77}100%{box-shadow:0 0 0 14px #c0392b00}}
 @keyframes hvSweep{to{transform:translateX(120%)}}
 @keyframes hvNudge{50%{transform:translateX(4px)}}
-@keyframes hvRise{to{opacity:1;transform:none}}
+@keyframes hvRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes hvBobU{50%{transform:translateY(-3px)}}
 @keyframes hvBobD{50%{transform:translateY(3px)}}
-@media (prefers-reduced-motion:reduce){.hv-mark,.hvb-vs i,.in .hvb-t::after,.in .hvb-y{animation:none!important}.hvb-s{opacity:1;transform:none;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.hv-mark,.hvb-vs i,.in .hvb-t::after,.in .hvb-y{animation:none!important}.hvb-s{animation:none!important}}
 /* light scenario-tile look (overrides the dark board) */
 .hvb{background:none;box-shadow:none;color:var(--text,#1d2b24);padding:0}
 .hvb-t b{text-shadow:none}
@@ -951,9 +951,70 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .hvb-ar{color:var(--muted)}
 .hvb-s2 b{font-size:12px;letter-spacing:-.2px}
 .hv-cond{margin:8px 0 10px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+
+/* ================= Liquid Glassmorphism skin (visual layer only; layout and content unchanged) ================= */
+:root{--ease-spring:cubic-bezier(.22,1.15,.36,1);--ease-smooth:cubic-bezier(.22,1,.36,1);
+  --glass:linear-gradient(145deg,rgba(255,255,255,.80) 0%,rgba(255,252,245,.58) 100%);
+  --glass-soft:linear-gradient(145deg,rgba(255,255,255,.62) 0%,rgba(255,251,242,.42) 100%);
+  --glass-edge:rgba(255,255,255,.88);
+  --glass-shadow:0 14px 34px -14px rgba(24,28,38,.12),0 2px 6px -1px rgba(200,150,42,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
+body{background:#f4efe6}
+.liquid-canvas{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(circle at 12% 8%,rgba(235,206,134,.38) 0%,transparent 48%),radial-gradient(circle at 88% 14%,rgba(167,214,196,.28) 0%,transparent 45%),radial-gradient(circle at 50% 95%,rgba(226,195,138,.26) 0%,transparent 55%),linear-gradient(180deg,#f8f5ee 0%,#f1ece1 55%,#ece6d8 100%)}
+.liquid-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6;will-change:transform}
+.liquid-blob.b1{width:340px;height:340px;top:-90px;left:-80px;background:radial-gradient(circle,rgba(229,184,75,.5),rgba(246,226,175,.05));animation:lgA 16s ease-in-out infinite alternate}
+.liquid-blob.b2{width:300px;height:300px;top:18%;right:-90px;background:radial-gradient(circle,rgba(110,198,167,.36),rgba(214,240,230,.05));animation:lgB 19s ease-in-out infinite alternate}
+.liquid-blob.b3{width:380px;height:380px;bottom:-140px;left:18%;background:radial-gradient(circle,rgba(214,168,79,.3),rgba(244,236,214,.04));animation:lgC 22s ease-in-out infinite alternate}
+@keyframes lgA{50%{transform:translate(38px,28px) scale(1.08)}100%{transform:translate(-14px,46px) scale(.96)}}
+@keyframes lgB{50%{transform:translate(-42px,34px) scale(1.06)}100%{transform:translate(-18px,-28px) scale(.98)}}
+@keyframes lgC{50%{transform:translate(32px,-36px) scale(1.07)}100%{transform:translate(-28px,-18px) scale(.97)}}
+/* top-level surfaces: frosted glass */
+.card,.hero-card,.ev,.hist-block,.geo-card,.sum-card,.mx,.src-row,.acc,.oc,.cons-box,.tone-sig,.f-card,.fcard,.quota-bar,.expl{
+  background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%);
+  transition:transform .32s var(--ease-spring),box-shadow .32s var(--ease-smooth)}
+/* nested cards: lighter glass, no extra blur (keeps scrolling smooth on phones) */
+.rel-card,.ha,.hvb-t,.ev-more>summary,.hist-block .card{background:var(--glass-soft);-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 8px 20px -12px rgba(24,28,38,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.ev:hover,.geo-card:hover,.f-card:hover,.fcard:hover,.src-row:hover,.rel-card:hover,.ha:hover{transform:translateY(-2px);
+  box-shadow:0 22px 44px -14px rgba(24,28,38,.16),0 8px 18px -6px rgba(200,150,42,.16),inset 0 1px 0 #fff}
+/* header rail */
+.rail{background:linear-gradient(180deg,rgba(255,253,249,.9),rgba(255,250,240,.82));
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px -18px rgba(125,92,15,.35),inset 0 -1px 0 rgba(255,255,255,.5)}
+body::before{background:rgba(250,246,236,.6)}
+/* tabs: glass pills, active one liquid gold with a moving sheen */
+.tab{border-radius:999px;transition:background .3s var(--ease-smooth),color .2s,transform .25s var(--ease-spring),box-shadow .3s}
+.tab:hover{background:rgba(255,255,255,.55)}
+.tab:active{transform:scale(.96)}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(246,226,175,.75));
+  box-shadow:0 6px 16px -6px rgba(150,110,20,.45),inset 0 1px 0 #fff;position:relative;overflow:hidden}
+.tab[aria-selected="true"]::after{content:"";position:absolute;top:-40%;left:-120%;width:60%;height:180%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:rotate(22deg);animation:lgSweep 6s ease-in-out infinite;pointer-events:none}
+@keyframes lgSweep{0%,70%{left:-120%}92%,100%{left:160%}}
+/* buttons and pills */
+.btn,.pill,.sndbtn,.chip,.fchip{background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,248,232,.6));
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 12px -6px rgba(24,28,38,.2),inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .25s var(--ease-spring),box-shadow .25s}
+.btn:active,.sndbtn:active{transform:scale(.95)}
+/* hero verdict banner gets the sweep */
+.hero .card{position:relative;overflow:hidden}
+.hero .card::after{content:"";position:absolute;top:-40%;left:-120%;width:55%;height:180%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(22deg);animation:lgSweep 8s ease-in-out infinite;pointer-events:none}
+/* folded sections */
+details.ev-more,details.expl{transition:background .3s}
+.ev-more[open]>summary,.expl[open]>summary{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(246,226,175,.5))}
+/* tab panels glide in */
+.panel:not([hidden]){animation:lgReveal .38s var(--ease-smooth) both}
+@keyframes lgReveal{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
+/* LIVE dot ping */
+.live-dot,.dot-live{position:relative}
+@media (prefers-reduced-motion:reduce){.liquid-blob,.tab[aria-selected="true"]::after,.hero .card::after,.panel:not([hidden]){animation:none!important}}
+@media (max-width:620px){.liquid-blob{filter:blur(46px)}.card,.hero-card,.ev,.hist-block,.geo-card,.sum-card,.mx,.src-row,.acc,.oc,.cons-box,.tone-sig,.f-card,.fcard,.quota-bar,.expl{-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}}
 </style>
 </head>
 <body>
+<div class="liquid-canvas" aria-hidden="true"><div class="liquid-blob b1"></div><div class="liquid-blob b2"></div><div class="liquid-blob b3"></div></div>
 
 <div class="rail">
   <div class="wrap rail-in">
