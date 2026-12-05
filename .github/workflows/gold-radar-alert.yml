@@ -17,5 +17,6 @@ jobs:
         env:
           ALERT_SECRET: ${{ secrets.ALERT_SECRET }}
         run: |
-          test -n "$ALERT_SECRET" || { echo "ALERT_SECRET is not set"; exit 1; }
+          # until the secret exists there is nothing to call: skip quietly instead of failing every 5 minutes
+          if [ -z "$ALERT_SECRET" ]; then echo "ALERT_SECRET is not set - skipping (add it under Settings > Secrets and variables > Actions)"; exit 0; fi
           curl -fsS --retry 2 --max-time 60 -H "Authorization: Bearer $ALERT_SECRET" https://popiton-gold-radar.vercel.app/api/alert
