@@ -746,6 +746,37 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .ev-inner{font-size:11px;line-height:1.5}
 .ev-when{font-size:12px}.ev-when em{font-size:11px}
 .ev{gap:9px}
+.f{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.f:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.f:not(.open) .f-read,.f:not(.open) .f-name>span:not([class]){display:none}
+.f-name>b{font-size:16px}
+.f-score::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;vertical-align:3px}
+.f.open .f-score::after{transform:rotate(-135deg)}
+.rel-card .rel-vd{margin-bottom:9px}
+/* ---------- finish: quieter tabs, motion with a purpose (all gated by prefers-reduced-motion) ---------- */
+.tab{position:relative;background:none;border-color:transparent;border-radius:10px}
+.tab[aria-selected="true"]{color:var(--gold-ink);background:none;border-color:transparent;box-shadow:none}
+.tab::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2.5px;border-radius:2px;background:var(--gold);transform:scaleX(0);transform-origin:center}
+.tab[aria-selected="true"]::after{transform:scaleX(1)}
+.tab[aria-selected="true"] .badge{background:var(--bear);color:#fff}
+.rail{box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(125,92,15,.35)}
+.freq{background:none;border:0;padding:0;font-weight:600;letter-spacing:0;color:var(--muted)}
+.price-val{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .tab::after{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .tab{transition:color .2s,background .2s}
+  .panel:not([hidden]){animation:panelIn .34s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .hero-grid>.card:nth-child(2){animation:panelIn .42s .07s cubic-bezier(.2,.7,.2,1) both}
+  .ev,.f,.rel-card,.geo-card,.card,.btn,.btn-sm,.ev-more>summary{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+  .f:active,.ev-more>summary:active,.btn:active,.btn-sm:active,.tab:active{transform:scale(.975)}
+  @media (hover:hover){.ev:hover,.geo-card:hover,.rel-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px rgba(80,60,15,.35)}}
+  .tick-up{animation:tickUp 1.3s ease-out}.tick-dn{animation:tickDn 1.3s ease-out}
+  @keyframes tickUp{0%{color:var(--bull);background:rgba(27,127,85,.16)}100%{background:transparent}}
+  @keyframes tickDn{0%{color:var(--bear);background:rgba(191,58,44,.14)}100%{background:transparent}}
+  .ev-more>summary::after,.f-score::after{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+  .ev-more[open]>*:not(summary){animation:panelIn .26s both}
+}
 .ev .cons-box:empty{display:none}
 .ev-grid{align-items:start}
 .ev-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--gold-ink);padding:9px 12px;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
@@ -754,11 +785,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .ev-more[open]>summary::after{transform:rotate(-135deg)}
 .ev-more>summary:focus-visible,.blk-hd:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ev-more>*:not(summary){margin-top:11px}
-.hist-block.fold>.blk-hd{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
-.hist-block.fold>.blk-hd::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold-ink);border-bottom:2px solid var(--gold-ink);transform:rotate(-135deg);transition:transform .15s;margin-right:4px}
-.hist-block.fold.closed>.blk-hd::after{transform:rotate(45deg)}
-.hist-block.fold.closed>*:not(.blk-hd){display:none}
-.hist-block.fold:not(.closed)>.blk-hd{margin-bottom:12px}
+.fold>.blk-hd{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.fold>.blk-hd::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold-ink);border-bottom:2px solid var(--gold-ink);transform:rotate(-135deg);transition:transform .15s;margin-right:4px}
+.fold.closed>.blk-hd::after{transform:rotate(45deg)}
+.fold.closed>*:not(.blk-hd){display:none}
+.fold:not(.closed)>.blk-hd{margin-bottom:12px}
 .off-row{padding:8px 0;border-bottom:1px solid var(--line-soft)}.off-row a{color:var(--fg);text-decoration:none;font-weight:600;line-height:1.4}.off-row a:hover{color:var(--gold-ink);text-decoration:underline}.off-meta{font-size:12px;color:var(--muted);margin-top:3px}
 .rel-card{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:11px;padding:12px 13px;margin:0 0 10px}
 .rel-card.ok{border-left:3px solid var(--bull)}.rel-card.bad{border-left:3px solid var(--bear)}
@@ -889,7 +920,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
         <div class="gauge">
           <div class="gauge-track"><span class="gauge-mark" id="v-mark" style="left:50%"></span></div>
-          <div class="gauge-scale"><span>-100 กดทอง</span><span>0</span><span>+100 หนุนทอง</span></div>
+          <div class="gauge-scale"><span>-100 กดราคาทองคำ</span><span>0</span><span>+100 หนุนราคาทองคำ</span></div>
         </div>
 
         <div class="meter-row">
@@ -954,7 +985,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   <section id="factors-sec">
     <div class="sec-hd">
       <h2>ปัจจัยขับเคลื่อนรายตัว</h2>
-      <p>คะแนน −2 (กดทองแรง) ถึง +2 (หนุนทองแรง) · ถ่วงน้ำหนักตามอิทธิพลจริงต่อราคาทอง</p>
+      <p>คะแนน −2 (กดราคาทองคำแรง) ถึง +2 (หนุนราคาทองคำแรง) · ถ่วงน้ำหนักตามอิทธิพลจริงต่อราคาทอง</p>
     </div>
     <div class="factors" id="factors"></div>
     <p class="note">น้ำหนักรวม 100 เมื่อข้อมูลครบ หากแหล่งใดดึงไม่ได้ ระบบจะตัดออกจากการคำนวณและปรับฐานน้ำหนักใหม่โดยอัตโนมัติ</p>
@@ -1024,8 +1055,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         <div class="tbl-scroll"><table>
           <tr><th>แรงที่ 1 — ต้นทุนค่าเสียโอกาส</th><th>แรงที่ 2 — ความต้องการที่หลบภัย</th></tr>
           <tr>
-            <td>ถ้าถือสินทรัพย์อื่นได้ผลตอบแทนแท้จริงสูง การถือทองคือการ "เสียโอกาส" → <span style="color:var(--bear)">กดทอง</span></td>
-            <td>ถ้าตลาดกลัวหรือไม่ไว้ใจระบบ เงินจะวิ่งหาของที่ไม่มีความเสี่ยงคู่สัญญา → <span style="color:var(--bull)">หนุนทอง</span></td>
+            <td>ถ้าถือสินทรัพย์อื่นได้ผลตอบแทนแท้จริงสูง การถือทองคือการ "เสียโอกาส" → <span style="color:var(--bear)">กดราคาทองคำ</span></td>
+            <td>ถ้าตลาดกลัวหรือไม่ไว้ใจระบบ เงินจะวิ่งหาของที่ไม่มีความเสี่ยงคู่สัญญา → <span style="color:var(--bull)">หนุนราคาทองคำ</span></td>
           </tr>
           <tr>
             <td>ตัวแปรหลัก: <strong>Real Yield, DXY, Fed</strong></td>
@@ -1056,8 +1087,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         <p>สูตร: <strong class="gold">Real Yield = Nominal Yield (US10Y) − Expected Inflation</strong></p>
         <div class="tbl-scroll"><table>
           <tr><th>Real Yield</th><th>ผลต่อทอง</th><th>เหตุผล</th></tr>
-          <tr><td class="n">ปรับลดลง</td><td style="color:var(--bull)"><strong>หนุนทองแรง</strong></td><td>ถือทองแล้วไม่เสียโอกาสมาก</td></tr>
-          <tr><td class="n">ปรับสูงขึ้น</td><td style="color:var(--bear)"><strong>กดทองแรง</strong></td><td>พันธบัตรให้ผลตอบแทนน่าสนใจกว่า</td></tr>
+          <tr><td class="n">ปรับลดลง</td><td style="color:var(--bull)"><strong>หนุนราคาทองคำแรง</strong></td><td>ถือทองแล้วไม่เสียโอกาสมาก</td></tr>
+          <tr><td class="n">ปรับสูงขึ้น</td><td style="color:var(--bear)"><strong>กดราคาทองคำแรง</strong></td><td>พันธบัตรให้ผลตอบแทนน่าสนใจกว่า</td></tr>
         </table></div>
         <p><strong>ต้องแยกให้ออกว่า Yield ขึ้นเพราะอะไร:</strong></p>
         <ul>
@@ -1075,12 +1106,12 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         <p>Fed ไม่ได้ส่งผลต่อทองโดยตรง แต่ส่งผ่าน <strong>ความคาดหวัง</strong> ซึ่งไปเปลี่ยน Bond Yield และดอลลาร์อีกทอดหนึ่ง</p>
         <div class="tbl-scroll"><table>
           <tr><th>สถานการณ์</th><th>ผลต่อทอง</th></tr>
-          <tr><td>ส่งสัญญาณ <strong>ลดดอกเบี้ย (Dovish)</strong></td><td style="color:var(--bull)">หนุนทอง</td></tr>
-          <tr><td>ส่งสัญญาณ <strong>ขึ้นดอกเบี้ย (Hawkish)</strong></td><td style="color:var(--bear)">กดทอง</td></tr>
-          <tr><td>คงดอกเบี้ย แต่ถ้อยแถลง Dovish</td><td style="color:var(--bull)">หนุนทอง</td></tr>
+          <tr><td>ส่งสัญญาณ <strong>ลดดอกเบี้ย (Dovish)</strong></td><td style="color:var(--bull)">หนุนราคาทองคำ</td></tr>
+          <tr><td>ส่งสัญญาณ <strong>ขึ้นดอกเบี้ย (Hawkish)</strong></td><td style="color:var(--bear)">กดราคาทองคำ</td></tr>
+          <tr><td>คงดอกเบี้ย แต่ถ้อยแถลง Dovish</td><td style="color:var(--bull)">หนุนราคาทองคำ</td></tr>
         </table></div>
         <div class="callout warn"><p><strong>จุดที่คนพลาดบ่อยที่สุด:</strong> ตลาดเทรด <strong class="gold">"ส่วนต่างจากที่คาดไว้"</strong> ไม่ใช่ตัวเลขดิบ — ถ้าตลาดคาดลด 0.50% แต่ Fed ลดแค่ 0.25% ทองก็ร่วงได้ เพราะ Hawkish กว่าที่คาด</p></div>
-        <p><strong>เงินเฟ้อสูง = ทองขึ้น เป็นความเชื่อที่ผิดในระยะสั้น</strong> เงินเฟ้อจะหนุนทองก็ต่อเมื่อ Fed ตามไม่ทัน (Real Yield ติดลบ) ถ้า Fed ขึ้นดอกเบี้ยไล่ทัน ทองจะลงแม้เงินเฟ้อสูง</p>
+        <p><strong>เงินเฟ้อสูง = ทองขึ้น เป็นความเชื่อที่ผิดในระยะสั้น</strong> เงินเฟ้อจะหนุนราคาทองคำก็ต่อเมื่อ Fed ตามไม่ทัน (Real Yield ติดลบ) ถ้า Fed ขึ้นดอกเบี้ยไล่ทัน ทองจะลงแม้เงินเฟ้อสูง</p>
         <p>CPI ออกสูงกว่าคาด → ตลาดมอง Fed ต้อง Hawkish → <span style="color:var(--bear)">ทองมักลงทันที</span> · ต่ำกว่าคาด → เปิดทางลดดอกเบี้ย → <span style="color:var(--bull)">ทองมักขึ้น</span></p>
         <p><strong>PCE สำคัญกว่า CPI</strong> เพราะเป็นมาตรวัดที่ Fed ใช้จริง · <strong>PPI เป็นตัวนำ</strong> บอกแรงกดดันต้นทุนที่จะส่งต่อมาเป็น CPI</p>
       </div>
@@ -1094,7 +1125,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
           <li><strong>ชั้นกลไกราคา</strong> — ทองตั้งราคาเป็น USD ดอลลาร์แข็งทำให้ทองแพงขึ้นในสายตาผู้ซื้อนอกสหรัฐฯ → ดีมานด์ลด</li>
           <li><strong>ชั้นการแข่งขัน</strong> — USD เองก็เป็น Safe Haven จึงแย่งเงินทุนกับทองโดยตรง</li>
         </ul>
-        <p><strong>NFP / GDP / ISM</strong> บอกว่า Fed มี "พื้นที่" จะเข้มงวดต่อหรือต้องผ่อนคลาย — ข้อมูลแข็งแกร่งมาก → กดทอง, ข้อมูลอ่อนแอ → หนุนทอง</p>
+        <p><strong>NFP / GDP / ISM</strong> บอกว่า Fed มี "พื้นที่" จะเข้มงวดต่อหรือต้องผ่อนคลาย — ข้อมูลแข็งแกร่งมาก → กดราคาทองคำ, ข้อมูลอ่อนแอ → หนุนราคาทองคำ</p>
         <div class="callout"><p><strong class="gold">ตรรกะพลิกได้:</strong> ข้อมูลแย่เล็กน้อย = ทองขึ้น (หวัง Fed ลดดอกเบี้ย) แต่ข้อมูลแย่มากจนเป็นวิกฤต = ทองขึ้นแรงกว่าเดิม (Safe Haven เข้ามาเสริม)</p></div>
       </div>
     </details>
@@ -1119,7 +1150,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <summary><span class="ix">07</span>Risk On / Risk Off และความเชื่อมโยง 5 ตลาด</summary>
       <div class="acc-body">
         <div class="tbl-scroll"><table>
-          <tr><th>ตลาด</th><th>สัญญาณหนุนทอง</th><th>สัญญาณกดทอง</th></tr>
+          <tr><th>ตลาด</th><th>สัญญาณหนุนราคาทองคำ</th><th>สัญญาณกดราคาทองคำ</th></tr>
           <tr><td><strong>S&amp;P 500</strong></td><td style="color:var(--bull)">ลง</td><td style="color:var(--bear)">ขึ้นต่อเนื่อง</td></tr>
           <tr><td><strong>NASDAQ</strong></td><td style="color:var(--bull)">ลง</td><td style="color:var(--bear)">ขึ้น</td></tr>
           <tr><td><strong>VIX</strong></td><td style="color:var(--bull)">พุ่งขึ้น</td><td style="color:var(--bear)">ต่ำ / ลดลง</td></tr>
@@ -1201,7 +1232,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
           <tr><th>ทำไมทองจึงมีมูลค่า</th><th>อะไรขับเคลื่อนราคา</th><th>บทบาทในตลาดการเงิน</th></tr>
           <tr>
             <td>จำนวนจำกัด (หายาก) · คงทน ไม่เป็นสนิม ไม่เสื่อมสภาพ · เป็นสินทรัพย์ปลอดภัย · ได้รับการยอมรับในระบบการเงินทั่วโลก</td>
-            <td>ค่าเงินดอลลาร์ (DXY) ดอลลาร์แข็ง มักกดทอง · อัตราดอกเบี้ย (Fed) ดอกเบี้ยสูง ทองมีแรงกดดัน · เงินเฟ้อ (CPI/PPI) เงินเฟ้อสูง ทองมักหนุน (ดูเงื่อนไขในข้อ 04) · ผลตอบแทนพันธบัตร (Bond Yield) Yield สูง ทองมักถูกกด · ความเสี่ยงเศรษฐกิจ/ภูมิรัฐศาสตร์ เช่น สงคราม วิกฤต</td>
+            <td>ค่าเงินดอลลาร์ (DXY) ดอลลาร์แข็ง มักกดราคาทองคำ · อัตราดอกเบี้ย (Fed) ดอกเบี้ยสูง ทองมีแรงกดดัน · เงินเฟ้อ (CPI/PPI) เงินเฟ้อสูง ทองมักหนุน (ดูเงื่อนไขในข้อ 04) · ผลตอบแทนพันธบัตร (Bond Yield) Yield สูง ทองมักถูกกด · ความเสี่ยงเศรษฐกิจ/ภูมิรัฐศาสตร์ เช่น สงคราม วิกฤต</td>
             <td>ป้องกันความเสี่ยงในช่วงวิกฤต · รักษามูลค่าของเงิน (ป้องกันเงินเฟ้อ) · กระจายความเสี่ยงของพอร์ตการลงทุน (Diversification)</td>
           </tr>
         </table></div>
@@ -1247,8 +1278,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         </table></div>
         <div class="tbl-scroll"><table>
           <tr><th>เมื่อ Fed เปลี่ยนนโยบาย</th><th>ผลต่อ Yield / ดอลลาร์</th><th>ผลต่อทอง</th></tr>
-          <tr><td><strong>ขึ้นดอกเบี้ย / ท่าทีเข้มงวด (Hawkish)</strong></td><td>Bond Yield และดอลลาร์มักปรับสูงขึ้น</td><td><strong class="down">มักกดทอง</strong></td></tr>
-          <tr><td><strong>ลดดอกเบี้ย / ท่าทีผ่อนคลาย (Dovish)</strong></td><td>Bond Yield และดอลลาร์มักอ่อนลง</td><td><strong class="up">มักหนุนทอง</strong></td></tr>
+          <tr><td><strong>ขึ้นดอกเบี้ย / ท่าทีเข้มงวด (Hawkish)</strong></td><td>Bond Yield และดอลลาร์มักปรับสูงขึ้น</td><td><strong class="down">มักกดราคาทองคำ</strong></td></tr>
+          <tr><td><strong>ลดดอกเบี้ย / ท่าทีผ่อนคลาย (Dovish)</strong></td><td>Bond Yield และดอลลาร์มักอ่อนลง</td><td><strong class="up">มักหนุนราคาทองคำ</strong></td></tr>
         </table></div>
         <p><strong>เหตุการณ์ที่ต้องติดตาม:</strong> การประชุม FOMC (ปีละ 8 ครั้ง) · Dot Plot (ภาพคาดการณ์ดอกเบี้ยของกรรมการ) · ถ้อยแถลงของประธาน Fed · ข้อมูลเศรษฐกิจที่ Fed ใช้ประกอบ เช่น CPI, PPI, NFP, GDP</p>
         <div class="callout"><p>ตลาดเทรด “ความคาดหวัง” ไม่ใช่การตัดสินใจอย่างเดียว ดูการ์ด FOMC ในแท็บเรดาร์ข่าว และเกณฑ์ Fade ในข้อ 04</p></div>
@@ -1274,8 +1305,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         </table></div>
         <div class="tbl-scroll"><table>
           <tr><th>ผลที่ออกมา</th><th>ความหมาย</th><th>ผลต่อทอง</th></tr>
-          <tr><td><strong class="down">Actual &gt; Forecast</strong></td><td>เงินเฟ้อสูงกว่าคาด อาจหนุนการคงดอกเบี้ย/เข้มงวด → USD และ Yield อาจแข็ง</td><td>มักกดทอง</td></tr>
-          <tr><td><strong class="up">Actual &lt; Forecast</strong></td><td>เงินเฟ้อต่ำกว่าคาด อาจหนุนการผ่อนคลาย → USD และ Yield อาจอ่อน</td><td>มักหนุนทอง</td></tr>
+          <tr><td><strong class="down">Actual &gt; Forecast</strong></td><td>เงินเฟ้อสูงกว่าคาด อาจหนุนการคงดอกเบี้ย/เข้มงวด → USD และ Yield อาจแข็ง</td><td>มักกดราคาทองคำ</td></tr>
+          <tr><td><strong class="up">Actual &lt; Forecast</strong></td><td>เงินเฟ้อต่ำกว่าคาด อาจหนุนการผ่อนคลาย → USD และ Yield อาจอ่อน</td><td>มักหนุนราคาทองคำ</td></tr>
         </table></div>
         <div class="callout warn"><p>ความสัมพันธ์ไม่ใช่กฎตายตัว ปฏิกิริยาของตลาดขึ้นอยู่กับ “ความคาดหวัง” และ “รายละเอียดของตัวเลข” เช่น องค์ประกอบภายในและแนวโน้มระยะถัดไป ต้องพิจารณาร่วมกับท่าทีของ Fed ดอกเบี้ย Bond Yield และ DXY</p></div>
       </div>
@@ -1327,7 +1358,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     </div>
     <div class="src" id="sources"></div>
 
-    <div class="banner" style="margin-top:14px">
+    <details class="ev-more" style="margin-top:14px"><summary>ข้อจำกัดที่ต้องรู้ก่อนใช้งาน (กดเพื่ออ่าน)</summary>
+    <div class="banner" style="margin-top:0">
       <b>ข้อจำกัดที่ต้องรู้ก่อนใช้งาน</b>
       <strong>Real Yield</strong> ใช้ TIPS 10 ปีจริงจาก FRED (DFII10) เมื่อมี snapshot และสำรองด้วยค่าประมาณ US10Y − Breakeven จาก FMP ·
       <strong>ดัชนีดอลลาร์</strong> ใช้ UUP (ETF ที่ติดตามตะกร้า DXY โดยตรง) เมื่อตลาดสหรัฐฯ เปิด และสลับไปใช้ตะกร้า EUR/USD + USD/JPY (71.2% ของตะกร้า DXY ปรับฐานใหม่) นอกเวลาทำการ เพื่อให้ครอบคลุม 24 ชั่วโมงเท่าราคาทอง ·
@@ -1343,6 +1375,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       หน้านี้จึงทยอยเรียก ใช้แคชซ้ำเมื่อเปิดใหม่ และรีเฟรชราคาทุก 2–15 นาที ส่วนข้อมูลรายวัน (พันธบัตร เงินเฟ้อ การจ้างงาน) ทุก 6 ชั่วโมง
       ถ้าโควตาหมด หน้าเว็บจะบอกตรง ๆ พร้อมตัวนับถอยหลัง: Twelve Data คืนโควตา 00:00 UTC (ตามเอกสารของผู้ให้บริการ) ส่วน FMP ไม่ประกาศเวลารีเซ็ต ตัวนับของ FMP จึงเป็นค่าประมาณ
     </div>
+    </details>
   </section>
 
   </div>
@@ -1984,12 +2017,12 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var oilMA50 = S.oil ? num(S.oil.priceAvg50) : null;
     F.push({
       key:"oil", w:6, name:"น้ำมันดิบเบรนต์",
-      sub:"ส่งผลสองทาง — ดันเงินเฟ้อ (หนุนทอง) แต่ก็เร่ง Fed ให้ตึงตัว (กดทอง)",
+      sub:"ส่งผลสองทาง — ดันเงินเฟ้อ (หนุนราคาทองคำ) แต่ก็เร่ง Fed ให้ตึงตัว (กดราคาทองคำ)",
       val: oilPx === null ? null : "$" + fmt(oilPx,2),
       valSub: oilPct === null ? "" : sign(oilPct,2,"% วันนี้") + (oilMA50===null?"":" · MA50 " + fmt(oilMA50,0)),
       score: step(oilPct, 2.5, 6),
       read: oilPct === null ? "ไม่มีข้อมูลราคาน้ำมัน"
-        : (oilPct >= 2.5 ? "น้ำมันพุ่งแรง — มักมาพร้อมความเสี่ยงภูมิรัฐศาสตร์และแรงกดดันเงินเฟ้อ หนุนทองในระยะสั้น"
+        : (oilPct >= 2.5 ? "น้ำมันพุ่งแรง — มักมาพร้อมความเสี่ยงภูมิรัฐศาสตร์และแรงกดดันเงินเฟ้อ หนุนราคาทองคำในระยะสั้น"
         : (oilPct <= -2.5 ? "น้ำมันร่วงแรง — ลดแรงกดดันเงินเฟ้อ ทำให้ความต้องการทองเพื่อป้องกันเงินเฟ้อลดลง"
         : "ราคาน้ำมันทรงตัว ไม่ส่งแรงผลักต่อทองอย่างมีนัยสำคัญ")),
       errKey:["oil"]
@@ -2043,11 +2076,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
   function verdictOf(score){
     if (score === null) return {k:"neu", t:"ยังสรุปไม่ได้", s:"ข้อมูลไม่เพียงพอต่อการให้คะแนน"};
-    if (score >= 40)  return {k:"bull", t:"หนุนทองชัดเจน", s:"ปัจจัยหลักเอียงไปทางสนับสนุนราคาทองอย่างมีนัยสำคัญ"};
-    if (score >= 15)  return {k:"bull", t:"เอียงหนุนทอง", s:"มีแรงหนุน แต่ยังไม่ใช่สัญญาณที่แข็งแรงเต็มที่"};
+    if (score >= 40)  return {k:"bull", t:"หนุนราคาทองคำชัดเจน", s:"ปัจจัยหลักเอียงไปทางสนับสนุนราคาทองอย่างมีนัยสำคัญ"};
+    if (score >= 15)  return {k:"bull", t:"หนุนราคาทองคำ", s:"มีแรงหนุน แต่ยังไม่ใช่สัญญาณที่แข็งแรงเต็มที่"};
     if (score > -15)  return {k:"neu",  t:"ก้ำกึ่ง / รอสัญญาณ", s:"แรงหนุนและแรงกดใกล้เคียงกัน — ช่วงที่ไม่ควรฝืนเทรด"};
-    if (score > -40)  return {k:"bear", t:"เอียงกดทอง", s:"ปัจจัยหลักเริ่มกดดันราคาทอง"};
-    return {k:"bear", t:"กดทองชัดเจน", s:"ปัจจัยหลักเอียงไปทางกดดันราคาทองอย่างมีนัยสำคัญ"};
+    if (score > -40)  return {k:"bear", t:"กดราคาทองคำ", s:"ปัจจัยหลักเริ่มกดดันราคาทอง"};
+    return {k:"bear", t:"กดราคาทองคำชัดเจน", s:"ปัจจัยหลักเอียงไปทางกดดันราคาทองอย่างมีนัยสำคัญ"};
   }
 
   function buildAlerts(sig){
@@ -2091,7 +2124,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     }
     for (var i=0;i<Math.min(3,ranked.length);i++){
       var f = ranked[i];
-      var dir = f.score > 0 ? "หนุนทอง" : "กดทอง";
+      var dir = f.score > 0 ? "หนุนราคาทองคำ" : "กดราคาทองคำ";
       var strength = Math.abs(f.score) === 2 ? "แรง" : "เล็กน้อย";
       out.push({lead:(i===0?"ตัวขับเคลื่อนหลักตอนนี้คือ ":"รองลงมาคือ ") + f.name, body:" — " + f.read + " ให้แรง" + dir + strength + " (น้ำหนัก " + f.w + ")"});
     }
@@ -2111,7 +2144,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     // price
     if (S.gold){
       var p = num(S.gold.close), ch = num(S.gold.change), pc = num(S.gold.percent_change);
-      setTxt($("g-price"), p === null ? "—" : fmt(p,2));
+      var gpEl = $("g-price");
+      setTxt(gpEl, p === null ? "—" : fmt(p,2));
+      if (p !== null && gpEl){
+        if (LASTGOLD === null) countUp(gpEl, p);
+        else if (p !== LASTGOLD){ gpEl.classList.remove("tick-up", "tick-dn"); void gpEl.offsetWidth; gpEl.classList.add(p > LASTGOLD ? "tick-up" : "tick-dn"); }
+        LASTGOLD = p;
+      }
       var ce = $("g-chg");
       ce.textContent = (ch===null?"—":sign(ch,2)) + "  (" + (pc===null?"—":sign(pc,2,"%")) + ")";
       ce.className = "price-chg " + cls(ch);
@@ -2200,6 +2239,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var ss = document.createElement("span"); ss.textContent = "น้ำหนัก " + f.w;
       sc.appendChild(sb); sc.appendChild(ss); row.appendChild(sc);
 
+      // compact by default: name, value and score; the explanation unfolds on tap
+      row.setAttribute("role", "button"); row.tabIndex = 0;
+      var fk = f.key || f.name;
+      function fset(open){ FACTOPEN[fk] = open; row.classList.toggle("open", open); row.setAttribute("aria-expanded", open ? "true" : "false"); }
+      fset(!!FACTOPEN[fk]);
+      row.addEventListener("click", function(e){ if (e.target.closest("a")) return; fset(!row.classList.contains("open")); });
+      row.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fset(!row.classList.contains("open")); } });
       fe.appendChild(row);
     });
 
@@ -2358,8 +2404,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     box.appendChild(main);
     box.appendChild(elx("div", "ob-lvl", o.lvl >= 2 ? "รุนแรง" : "เฝ้าระวัง"));
     box.appendChild(elx("div", "ob-why", up
-      ? "ผลต่อทองไม่แน่นอน: น้ำมันพุ่งจากความเสี่ยงอุปทานหรือสงคราม มักหนุนทองในฐานะที่หลบภัย แต่ถ้าดันเงินเฟ้อคาดการณ์ ผลตอบแทนพันธบัตร และดอลลาร์ขึ้นตาม จะกดทอง — เช็ก 4 ช่องทางส่งผ่านในแท็บภูมิรัฐศาสตร์ก่อนตัดสินใจ"
-      : "ผลต่อทองไม่แน่นอน: น้ำมันร่วงแรงมักลดแรงกดดันเงินเฟ้อ (หนุนทองผ่านดอกเบี้ยจริงที่อ่อนลง) แต่ถ้าสาเหตุคือเศรษฐกิจชะลอหรือตลาดเทขายทุกอย่าง ทองอาจถูกขายตามด้วย — เช็ก 4 ช่องทางส่งผ่านในแท็บภูมิรัฐศาสตร์ก่อนตัดสินใจ"));
+      ? "ผลต่อทองไม่แน่นอน: น้ำมันพุ่งจากความเสี่ยงอุปทานหรือสงคราม มักหนุนราคาทองคำในฐานะที่หลบภัย แต่ถ้าดันเงินเฟ้อคาดการณ์ ผลตอบแทนพันธบัตร และดอลลาร์ขึ้นตาม จะกดราคาทองคำ — เช็ก 4 ช่องทางส่งผ่านในแท็บภูมิรัฐศาสตร์ก่อนตัดสินใจ"
+      : "ผลต่อทองไม่แน่นอน: น้ำมันร่วงแรงมักลดแรงกดดันเงินเฟ้อ (หนุนราคาทองคำผ่านดอกเบี้ยจริงที่อ่อนลง) แต่ถ้าสาเหตุคือเศรษฐกิจชะลอหรือตลาดเทขายทุกอย่าง ทองอาจถูกขายตามด้วย — เช็ก 4 ช่องทางส่งผ่านในแท็บภูมิรัฐศาสตร์ก่อนตัดสินใจ"));
     if (!soundOn) box.appendChild(elx("div", "ob-hint", "เปิดเสียงเตือนด้วยปุ่มระฆังด้านบน เพื่อให้มีเสียงเมื่อน้ำมันเคลื่อนแรง"));
     var x = elx("button", "ob-x", "ปิดการเตือนนี้"); x.type = "button";
     x.addEventListener("click", function(){ try { sessionStorage.setItem(OIL_DISMISS_KEY, sig); } catch(e){} renderOilAlert(); });
@@ -2748,8 +2794,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var sp = y2 - ffr0;
         lean.fomc = {d: sp < -0.10 ? 1 : (sp > 0.10 ? -1 : 0),
           t: "พันธบัตร 2 ปี อยู่ที่ " + fmt(y2,2) + "% เทียบดอกเบี้ยนโยบาย " + fmt(ffr0,2) + "% (ส่วนต่าง " + sign(sp,2," pp") + ") — "
-            + (sp < -0.10 ? "ตลาดกำลังราคาในทิศทางลดดอกเบี้ย เอียงหนุนทอง"
-            : (sp > 0.10 ? "ตลาดยังราคาในทิศทางดอกเบี้ยสูงต่อ เอียงกดทอง"
+            + (sp < -0.10 ? "ตลาดกำลังราคาในทิศทางลดดอกเบี้ย หนุนราคาทองคำ"
+            : (sp > 0.10 ? "ตลาดยังราคาในทิศทางดอกเบี้ยสูงต่อ กดราคาทองคำ"
             : "ตลาดมองดอกเบี้ยทรงตัว"))};
       }
     }
@@ -2757,8 +2803,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var b0 = num(inf[0].value), b10 = num(inf[10].value), bch = b0 - b10;
       lean.cpi = {d: bch < -0.03 ? 1 : (bch > 0.03 ? -1 : 0),
         t: "เงินเฟ้อคาดการณ์ 10 ปี อยู่ที่ " + fmt(b0,2) + "% " + sign(bch,2," pp") + " ใน 10 วันทำการ — "
-          + (bch < -0.03 ? "ตลาดคาดเงินเฟ้อชะลอ ถ้าออกมาต่ำจริงจะหนุนทอง"
-          : (bch > 0.03 ? "ตลาดคาดเงินเฟ้อเร่งขึ้น เสี่ยงกดทอง"
+          + (bch < -0.03 ? "ตลาดคาดเงินเฟ้อชะลอ ถ้าออกมาต่ำจริงจะหนุนราคาทองคำ"
+          : (bch > 0.03 ? "ตลาดคาดเงินเฟ้อเร่งขึ้น เสี่ยงกดราคาทองคำ"
           : "ตลาดมองเงินเฟ้อทรงตัว"))};
       lean.pce = lean.cpi;
     }
@@ -2769,8 +2815,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var dch = (r1 - r2) / 4 / 1000;
       var lt = {d: dch > 5 ? 1 : (dch < -5 ? -1 : 0),
         t: "ผู้ขอรับสวัสดิการว่างงานเฉลี่ย 4 สัปดาห์ " + sign(dch,0,"K") + " เทียบ 4 สัปดาห์ก่อน — "
-          + (dch > 5 ? "ตลาดแรงงานเริ่มอ่อนลง เอียงไปทางตัวเลขจ้างงานอ่อน (หนุนทอง)"
-          : (dch < -5 ? "ตลาดแรงงานยังแข็งแรง เอียงไปทางตัวเลขจ้างงานแข็ง (กดทอง)"
+          + (dch > 5 ? "ตลาดแรงงานเริ่มอ่อนลง เอียงไปทางตัวเลขจ้างงานอ่อน (หนุนราคาทองคำ)"
+          : (dch < -5 ? "ตลาดแรงงานยังแข็งแรง เอียงไปทางตัวเลขจ้างงานแข็ง (กดราคาทองคำ)"
           : "ตลาดแรงงานทรงตัว"))};
       lean.nfp = lt; lean.unem = lt; lean.claims = lt;
     }
@@ -2904,7 +2950,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var verdict = "—";
       if (act != null && ref != null && h.scale){
         var imp = ((act - ref) / h.scale) * (h.goldSign || -1);
-        verdict = (Math.abs(imp) < 0.3 ? "ตามคาด" : (imp > 0 ? "ควรหนุนทอง" : "ควรกดทอง"));
+        verdict = (Math.abs(imp) < 0.3 ? "ตามคาด" : (imp > 0 ? "ควรหนุนราคาทองคำ" : "ควรกดราคาทองคำ"));
         if (mv !== null && Math.abs(imp) >= 0.3){
           verdict += Math.abs(mv) < 0.15 ? " · Price in แล้ว"
             : (((mv > 0) === (imp > 0)) ? " · ตรงทฤษฎี" : " · สวนทฤษฎี");
@@ -2982,7 +3028,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
              + (Math.abs(v.m15) >= 0.3 ? " (แรงที่มาจากปัจจัยอื่น เช่น รายละเอียดในตัวเลข น้ำเสียง หรือสภาพคล่อง ไม่ใช่ความประหลาดใจของตัวเลขหลัก)" : "");
       return v;
     }
-    var want = v.imp > 0 ? 1 : -1, wantTxt = want > 0 ? "หนุนทอง (ขึ้น)" : "กดทอง (ลง)";
+    var want = v.imp > 0 ? 1 : -1, wantTxt = want > 0 ? "หนุนราคาทองคำ (ขึ้น)" : "กดราคาทองคำ (ลง)";
     var flat15 = Math.abs(v.m15) < FLAT_PCT;
     var s15 = v.m15 > 0 ? 1 : -1;
     var has60 = v.m60 !== null && Math.abs(v.m60) >= FLAT_PCT;
@@ -3023,6 +3069,12 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     hd.appendChild(elx("span", "when", tzStamp(r.tMs)));
     card.appendChild(hd);
 
+    var vd0 = elx("div", "rel-vd");                       // verdict first, numbers on demand
+    vd0.appendChild(elx("span", "bd " + v.cls, v.label));
+    vd0.appendChild(elx("span", "", v.text));
+    card.appendChild(vd0);
+    var more = elx("details", "ev-more");
+    more.appendChild(elx("summary", "", "ดูตัวเลข: คาด · จริง · ราคาทองหลังประกาศ"));
     var cmp = elx("div", "rel-cmp");
     function box(lbl, val, sub){
       var d = elx("div"); d.appendChild(elx("small", "", lbl)); d.appendChild(elx("strong", "", val));
@@ -3038,13 +3090,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         surTxt = (r.unit === "pp" ? sign(v.sur, 2, " pp") : sign(v.sur, r.dp, " " + r.unit));
         var better = v.sur > 0;
         surSub = (def.goldSign < 0 ? (better ? "สูงกว่าคาด" : "ต่ำกว่าคาด") : (better ? "สูงกว่าคาด" : "ต่ำกว่าคาด"))
-               + " → ตามหลักควร" + (v.imp > 0 ? "หนุนทอง" : "กดทอง");
+               + " → ตามหลักควร" + (v.imp > 0 ? "หนุนราคาทองคำ" : "กดราคาทองคำ");
       }
     }
     var sb = box("ส่วนต่างจากคาด", surTxt, surSub);
     if (v.sur !== null && Math.abs(v.imp) >= 0.3) sb.firstChild.nextSibling.className = v.imp > 0 ? "up" : "down";
     cmp.appendChild(sb);
-    card.appendChild(cmp);
+    more.appendChild(cmp);
 
     var px = elx("div", "rel-px");
     function pbox(lbl, price, mv){
@@ -3057,20 +3109,29 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     px.appendChild(pbox("+15 นาที", r.px.p15, v.m15));
     px.appendChild(pbox("+60 นาที", r.px.p60, v.m60));
     px.appendChild(pbox("+4 ชม.", r.px.p240, v.m240));
-    card.appendChild(px);
-
-    var vd = elx("div", "rel-vd");
-    vd.appendChild(elx("span", "bd " + v.cls, v.label));
-    vd.appendChild(elx("span", "", v.text));
-    card.appendChild(vd);
+    more.appendChild(px);
 
     var src = "ที่มาค่าคาด/ค่าจริง: " + (r.fcSrc || (r.conf === "none" ? "—" : "ไม่ระบุ"))
             + (r.conf === "conflict" ? " · ⚠ แหล่งข้อมูลขัดกัน" : (r.conf === "web" || r.conf === "market" ? " · ค้นจากเว็บ ยังไม่ยืนยันกับฟีดทางการ" : ""));
     if (r.note) src += " · " + r.note;
-    card.appendChild(elx("div", "rel-src", src));
+    more.appendChild(elx("div", "rel-src", src));
+    card.appendChild(more);
     return card;
   }
-  var RELALL = false;
+  var RELALL = false, HLALL = false, LASTGOLD = null;
+  // price eases up from just below on first paint; the final text is always the real value
+  function countUp(el, to){
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var from = to * 0.985, t0 = null;
+    function step(ts){
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e, 2);
+      if (k < 1) requestAnimationFrame(step); else el.textContent = fmt(to, 2);
+    }
+    requestAnimationFrame(step);
+  }
+  var FACTOPEN = {};
   function renderReleases(){
     var host = $("hist-rel");
     if (!host) return;
@@ -3142,7 +3203,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     if (!shown) host.appendChild(elx("p", "hist-empty", "ไม่มีรอบของข่าวนี้"));
 
     var how = elx("div", "callout");
-    how.appendChild(elx("p", "", "วิธีตัดสิน: ส่วนต่าง = ค่าจริง − ค่าคาด หารด้วยหน่วยของข่าวนั้น (NFP 50K · CPI และ Core PCE 0.1 · ว่างงาน 0.2 · FOMC 0.25) แล้วใส่เครื่องหมายตามทิศที่กระทบทอง (ตัวเลขแรง/เหยี่ยว = กดทอง · ว่างงานสูง = หนุนทอง) ถ้าส่วนต่างเล็กกว่า 0.3 หน่วย ถือว่า \"ตามคาด\" และไม่นับคะแนน · ราคาขยับน้อยกว่า 0.10% ถือว่านิ่ง (Price in) · ว่างงานนับแยกเพราะออกพร้อม NFP จึงไม่นับซ้ำในคะแนนรวม"));
+    how.appendChild(elx("p", "", "วิธีตัดสิน: ส่วนต่าง = ค่าจริง − ค่าคาด หารด้วยหน่วยของข่าวนั้น (NFP 50K · CPI และ Core PCE 0.1 · ว่างงาน 0.2 · FOMC 0.25) แล้วใส่เครื่องหมายตามทิศที่กระทบทอง (ตัวเลขแรง/เหยี่ยว = กดราคาทองคำ · ว่างงานสูง = หนุนราคาทองคำ) ถ้าส่วนต่างเล็กกว่า 0.3 หน่วย ถือว่า \"ตามคาด\" และไม่นับคะแนน · ราคาขยับน้อยกว่า 0.10% ถือว่านิ่ง (Price in) · ว่างงานนับแยกเพราะออกพร้อม NFP จึงไม่นับซ้ำในคะแนนรวม"));
     host.appendChild(how);
     var st = elx("p", "note", "");
     st.appendChild(document.createTextNode("ที่มา: " + d.source + " · บันทึกเมื่อ " + tzStamp(d.fetchedAt) + " · "));
@@ -3354,10 +3415,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     box.appendChild(L);
     var R = elx("div", "cb-r");
     R.appendChild(elx("span", "cb-arw", total === null ? "–" : (total > 0 ? "\u25B2" : (total < 0 ? "\u25BC" : "\u25C6"))));
-    R.appendChild(elx("div", "cb-t", total === null ? "ยังไม่พอคำนวณทิศ" : (total > 0 ? "ทองเอียงขึ้น" : (total < 0 ? "ทองเอียงลง" : "ยังไม่ชัด / ผสม"))));
+    R.appendChild(elx("div", "cb-t", total === null ? "ยังไม่พอคำนวณทิศ" : (total > 0 ? "ทองขึ้น" : (total < 0 ? "ทองลง" : "ยังไม่ชัด / ผสม"))));
     box.appendChild(R);
     var why = [];
-    if (fDir !== null) why.push("ค่าคาด" + (fDir === 0 ? "ใกล้ค่าก่อนหน้า" : ((diff > 0) ? "สูงกว่าค่าก่อนหน้า" : "ต่ำกว่าค่าก่อนหน้า")) + " → " + (fDir > 0 ? "เอียงหนุนทอง" : (fDir < 0 ? "เอียงกดทอง" : "ไม่ชี้ทิศ")));
+    if (fDir !== null) why.push("ค่าคาด" + (fDir === 0 ? "ใกล้ค่าก่อนหน้า" : ((diff > 0) ? "สูงกว่าค่าก่อนหน้า" : "ต่ำกว่าค่าก่อนหน้า")) + " → " + (fDir > 0 ? "หนุนราคาทองคำ" : (fDir < 0 ? "กดราคาทองคำ" : "ไม่ชี้ทิศ")));
     if (ln) why.push(ln.t);
     var whyEl = N.cwhy;
     if (!whyEl){ whyEl = elx("div", "cb-why"); N.cwhy = whyEl; box.parentNode.insertBefore(whyEl, box.nextSibling); }
@@ -3568,7 +3629,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var rb = document.createElement("b"); rb.textContent = "Revision " + sign(rev, ev.unit === "K" ? 0 : 2, " " + ev.unit) + ": ";
         rl.appendChild(rb);
         var rtxt = "ค่างวดก่อนถูกปรับ" + (rev > 0 ? "ขึ้น" : (rev < 0 ? "ลง" : "เท่าเดิม")) + " → "
-          + (Math.abs(revEff) < 0.3 ? "ผลต่อทองน้อย" : (revEff > 0 ? "เอียงหนุนทอง" : "เอียงกดทอง"));
+          + (Math.abs(revEff) < 0.3 ? "ผลต่อทองน้อย" : (revEff > 0 ? "หนุนราคาทองคำ" : "กดราคาทองคำ"));
         if (surEff !== null && Math.abs(revEff) >= 0.3 && Math.abs(surEff) >= 0.3)
           rtxt += ((revEff > 0) === (surEff > 0)) ? " · ไปทางเดียวกับ Surprise จึงเสริมสัญญาณ" : " · สวนทางกับ Surprise จึงลดความมั่นใจของสัญญาณ";
         rl.appendChild(document.createTextNode(rtxt));
@@ -3870,10 +3931,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
          "ทายทิศวันถัดไป จาก " + r.cHit.n + " วันที่ชัดเจน · ตัวนี้อ่านเป็นความผันผวนมากกว่าทิศหลัก",
          r.cHit.hit === null ? "" : (r.cHit.hit >= 55 ? "good" : (r.cHit.hit >= 45 ? "warnb" : "bad")),
          r.cHit.n < 20 ? "ตัวอย่างน้อย ยังเชื่อถือไม่ได้มาก" : "");
-    stat("วันที่คะแนนหนุนทอง (≥ +15)", r.bull.n ? fmt(r.bull.up,0) + "%" : "—",
+    stat("วันที่คะแนนหนุนราคาทองคำ (≥ +15)", r.bull.n ? fmt(r.bull.up,0) + "%" : "—",
          r.bull.n ? ("ทองขึ้นวันถัดไป · เฉลี่ย " + sign(r.bull.avg,2,"%") + " · n=" + r.bull.n) : "ไม่มีวันที่เข้าเกณฑ์",
          r.bull.n && r.bull.up >= 55 ? "good" : "", r.bull.n && r.bull.n < 10 ? "n น้อยกว่า 10" : "");
-    stat("วันที่คะแนนกดทอง (≤ −15)", r.bear.n ? fmt(100 - r.bear.up,0) + "%" : "—",
+    stat("วันที่คะแนนกดราคาทองคำ (≤ −15)", r.bear.n ? fmt(100 - r.bear.up,0) + "%" : "—",
          r.bear.n ? ("ทองลงวันถัดไป · เฉลี่ย " + sign(r.bear.avg,2,"%") + " · n=" + r.bear.n) : "ไม่มีวันที่เข้าเกณฑ์",
          r.bear.n && (100 - r.bear.up) >= 55 ? "good" : "", r.bear.n && r.bear.n < 10 ? "n น้อยกว่า 10" : "");
     stat("วันที่คะแนนก้ำกึ่ง", r.neu.n ? (fmt(r.neu.up,0) + "%") : "—",
@@ -4229,8 +4290,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         arr.forEach(function(f){ u.appendChild(elx("li", null, f.name + ": " + f.read)); });
         c.appendChild(u); return c;
       }
-      cols.appendChild(col("sup", sm.d === 0 ? "ปัจจัยหนุนทอง" : "ปัจจัยสนับสนุนมุมมองนี้", sm.sup, "ไม่มี"));
-      cols.appendChild(col("rsk", sm.d === 0 ? "ปัจจัยกดทอง" : "ความเสี่ยง / ปัจจัยสวนทาง", sm.rsk, "ไม่มี"));
+      cols.appendChild(col("sup", sm.d === 0 ? "ปัจจัยหนุนราคาทองคำ" : "ปัจจัยสนับสนุนมุมมองนี้", sm.sup, "ไม่มี"));
+      cols.appendChild(col("rsk", sm.d === 0 ? "ปัจจัยกดราคาทองคำ" : "ความเสี่ยง / ปัจจัยสวนทาง", sm.rsk, "ไม่มี"));
       sc.appendChild(cols);
       var iv = elx("div", "sum-inv");
       iv.appendChild(elx("h4", null, "อะไรจะทำให้มุมมองนี้ใช้ไม่ได้ (Invalidation)"));
@@ -4264,7 +4325,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       c.appendChild(elx("b", null, title)); c.appendChild(elx("span", null, note)); return c;
     }
     grid.appendChild(elx("div", "ax", "Real Yield ลง"));
-    grid.appendChild(cell("bull", "Bullish", "ต้นทุนถือทองลดลงและดอลลาร์อ่อน หนุนทองทั้งสองทาง", yDir < 0 && uDir < 0));
+    grid.appendChild(cell("bull", "Bullish", "ต้นทุนถือทองลดลงและดอลลาร์อ่อน หนุนราคาทองคำทั้งสองทาง", yDir < 0 && uDir < 0));
     grid.appendChild(cell("mixed", "Mixed", "ต้นทุนถือทองลด แต่ดอลลาร์แข็งทำให้ทองแพงขึ้นในสายตาผู้ซื้อนอกสหรัฐฯ", yDir < 0 && uDir > 0));
     grid.appendChild(elx("div", "ax", "Real Yield ขึ้น"));
     grid.appendChild(cell("mixed", "Mixed", "ดอลลาร์อ่อนช่วยทอง แต่ผลตอบแทนแท้จริงที่สูงขึ้นดึงเงินไปพันธบัตร", yDir > 0 && uDir < 0));
@@ -4366,7 +4427,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     el("rect", {x:0, y:Y(TONE_SEVERE).toFixed(1), width:W, height:(H - Y(TONE_SEVERE)).toFixed(1), fill:"#bf3a2c", "fill-opacity":"0.16"});
     el("rect", {x:0, y:Y(TONE_WATCH).toFixed(1), width:W, height:(Y(TONE_SEVERE) - Y(TONE_WATCH)).toFixed(1), fill:"#b07d12", "fill-opacity":"0.13"});
     // threshold lines + labels
-    [[TONE_WATCH, "#b07d12", "เฝ้าระวัง " + TONE_WATCH.toFixed(1)], [TONE_SEVERE, "#bf3a2c", "รุนแรง " + TONE_SEVERE.toFixed(1) + " ▲ หนุนทอง"]].forEach(function(l){
+    [[TONE_WATCH, "#b07d12", "เฝ้าระวัง " + TONE_WATCH.toFixed(1)], [TONE_SEVERE, "#bf3a2c", "รุนแรง " + TONE_SEVERE.toFixed(1) + " ▲ หนุนราคาทองคำ"]].forEach(function(l){
       var y = Y(l[0]).toFixed(1);
       el("line", {x1:0, x2:W, y1:y, y2:y, stroke:l[1], "stroke-width":"1.2", "stroke-dasharray":"5 4"});
       var below = l[0] <= TONE_SEVERE;   // the severe label sits under its line at the left, clear of the latest points
@@ -4375,7 +4436,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       t.textContent = l[2];
     });
     var tc = el("text", {x:4, y:"12", "font-size":"10", fill:"#6c7067", stroke:"#fffdf9", "stroke-width":"3", "paint-order":"stroke"});
-    tc.textContent = "ปกติ · ข่าวผ่อนคลาย ▼ กดทอง";
+    tc.textContent = "ปกติ · ข่าวผ่อนคลาย ▼ กดราคาทองคำ";
     // data line
     var d = "";
     tone.forEach(function(o, i){ d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(o[1]).toFixed(1) + " "; });
@@ -4392,15 +4453,15 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   // what the tone chart says about gold: level (zone) first, then direction of change versus the 7-day average
   function toneSignal(g){
     var z = toneZone(g.last), tense = g.shift <= -0.5, relax = g.shift >= 0.5;
-    if (z === "severe" && !relax) return {dir:"up", ar:"▲", head:"หนุนทอง (ระดับรุนแรง" + (tense ? " และตึงเครียดขึ้น" : "") + ")",
+    if (z === "severe" && !relax) return {dir:"up", ar:"▲", head:"หนุนราคาทองคำ (ระดับรุนแรง" + (tense ? " และตึงเครียดขึ้น" : "") + ")",
       sub:"Tone " + fmt(g.last, 2) + " ต่ำกว่าเส้นรุนแรง " + TONE_SEVERE.toFixed(1) + " → มีแรงซื้อทองเป็นที่หลบภัย แต่ต้องเช็กว่าดอลลาร์ น้ำมัน และ Real Yield ไม่ได้กลบ"};
     if (z === "severe" && relax) return {dir:"flat", ar:"◆", head:"รุนแรงแต่เริ่มคลาย",
-      sub:"Tone ยังต่ำกว่า " + TONE_SEVERE.toFixed(1) + " แต่ดีขึ้น " + sign(g.shift, 2) + " จากค่าเฉลี่ย 7 วัน — แรงหนุนทองอาจเริ่มลดลง"};
-    if (z === "watch") return {dir:tense ? "up" : "flat", ar:tense ? "▲" : "◆", head:tense ? "หนุนทองเล็กน้อย (เฝ้าระวัง ตึงเครียดขึ้น)" : "เฝ้าระวัง ยังไม่ชัด",
+      sub:"Tone ยังต่ำกว่า " + TONE_SEVERE.toFixed(1) + " แต่ดีขึ้น " + sign(g.shift, 2) + " จากค่าเฉลี่ย 7 วัน — แรงหนุนราคาทองคำอาจเริ่มลดลง"};
+    if (z === "watch") return {dir:tense ? "up" : "flat", ar:tense ? "▲" : "◆", head:tense ? "หนุนราคาทองคำเล็กน้อย (เฝ้าระวัง ตึงเครียดขึ้น)" : "เฝ้าระวัง ยังไม่ชัด",
       sub:"Tone " + fmt(g.last, 2) + " อยู่ระหว่างเส้นเฝ้าระวัง " + TONE_WATCH.toFixed(1) + " และรุนแรง " + TONE_SEVERE.toFixed(1)};
-    if (relax) return {dir:"down", ar:"▼", head:"กดทองเล็กน้อย (ข่าวผ่อนคลาย)",
+    if (relax) return {dir:"down", ar:"▼", head:"กดราคาทองคำเล็กน้อย (ข่าวผ่อนคลาย)",
       sub:"Tone " + fmt(g.last, 2) + " สูงกว่า " + TONE_WATCH.toFixed(1) + " และดีขึ้น " + sign(g.shift, 2) + " — ค่าความเสี่ยงที่เคยบวกในราคาทองอาจคลาย"};
-    return {dir:"flat", ar:"◆", head:"ยังไม่หนุนทอง (ระดับปกติ)", sub:"Tone " + fmt(g.last, 2) + " สูงกว่าเส้นเฝ้าระวัง " + TONE_WATCH.toFixed(1)};
+    return {dir:"flat", ar:"◆", head:"ยังไม่หนุนราคาทองคำ (ระดับปกติ)", sub:"Tone " + fmt(g.last, 2) + " สูงกว่าเส้นเฝ้าระวัง " + TONE_WATCH.toFixed(1)};
   }
 
   // headline -> first-pass reading for gold, from keywords only (not a forecast)
@@ -4462,6 +4523,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     GEOUI.concl = elx("div", "concl"); steps.appendChild(GEOUI.concl);
     root.appendChild(steps);
+    try { foldBlocks("#geo-root > .geo-card", false); } catch(e){}
     root.appendChild(elx("p", "note", "ข่าวสงครามและความขัดแย้งไม่ได้ทำให้ทองขึ้นเสมอไป ปฏิกิริยามักพุ่งแรงในวันแรกแล้วย่อกลับหากไม่กระทบเศรษฐกิจจริง "
       + "หัวข้อข่าวมาจากภายนอก (GDELT) ใช้ประกอบการตัดสินใจเท่านั้น ไม่ใช่คำแนะนำการลงทุน และความสัมพันธ์ทั้งหมดเป็นแนวโน้ม ไม่ใช่กฎตายตัว"));
   }
@@ -4480,7 +4542,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     } else if (usdUp && vixUp){
       channel = "usd"; lean = "mixed"; title = "ช่องทางที่เด่น: หนีไปถือดอลลาร์ (ทองอาจขึ้นพร้อมดอลลาร์ หรือถูกกดดันชั่วคราว)";
     } else if (vixUp && !yieldUp){
-      channel = "safe"; lean = "bull"; title = "ช่องทางที่เด่น: Safe Haven (หนุนทอง)";
+      channel = "safe"; lean = "bull"; title = "ช่องทางที่เด่น: Safe Haven (หนุนราคาทองคำ)";
     } else {
       channel = "none"; lean = "mixed"; title = "ยังไม่เห็นช่องทางส่งผ่านที่ชัดเจน ข่าวยังไม่ถูกราคาตอบรับ";
     }
@@ -4490,7 +4552,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     if (GEOSET.severity === "low" && GEOSET.transport !== "yes") notes.push("ความรุนแรงต่ำและไม่กระทบพลังงาน/ขนส่ง ผลต่อเศรษฐกิจจริงจำกัด");
     if (GEOSET.duration === "long" && (GEOSET.severity === "high" || GEOSET.severity === "mid")) notes.push("เหตุการณ์ยืดเยื้อและรุนแรงพอสมควร มีโอกาสส่งผ่านเข้าสู่เงินเฟ้อและพลังงานในระยะกลาง ให้ติดตาม Real Yield ต่อเนื่อง");
     if (g && g.shift <= -0.5) notes.push("Tone ข่าวความขัดแย้งตึงขึ้นกว่าค่าเฉลี่ย 7 วัน (" + sign(g.shift, 2) + ")");
-    if (yieldDown && channel !== "inflation") notes.push("Real Yield ลดลง ช่วยหนุนทองอีกทางหนึ่ง แยกจากข่าวสงคราม");
+    if (yieldDown && channel !== "inflation") notes.push("Real Yield ลดลง ช่วยหนุนราคาทองคำอีกทางหนึ่ง แยกจากข่าวสงคราม");
     var inval = [];
     if (lean === "bull") inval.push("ถ้า VIX กลับลงต่ำกว่า 20 และข่าวคลี่คลาย แรงซื้อ Safe Haven จะหายเร็ว");
     if (lean === "bear") inval.push("ถ้าน้ำมันย่อลงและ Real Yield กลับลง แรงกดดันจากช่องทางเงินเฟ้อจะอ่อนลง");
@@ -4569,7 +4631,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var pb = elx("div"); pb.appendChild(elx("strong", null, ts.head)); pb.appendChild(elx("span", null, ts.sub));
         pill.appendChild(pb); tc.appendChild(pill);
         var key = elx("div", "tone-key");
-        [["#bf3a2c", "ต่ำกว่า −3.0 = รุนแรง ▲ หนุนทอง"], ["#b07d12", "−3.0 ถึง −2.5 = เฝ้าระวัง"], ["#6c7067", "สูงกว่า −2.5 = ปกติ · ดีขึ้นเร็ว ▼ กดทอง"]].forEach(function(k){
+        [["#bf3a2c", "ต่ำกว่า −3.0 = รุนแรง ▲ หนุนราคาทองคำ"], ["#b07d12", "−3.0 ถึง −2.5 = เฝ้าระวัง"], ["#6c7067", "สูงกว่า −2.5 = ปกติ · ดีขึ้นเร็ว ▼ กดราคาทองคำ"]].forEach(function(k){
           var it = elx("span"); var sw = elx("i"); sw.style.background = k[0]; it.appendChild(sw); it.appendChild(document.createTextNode(k[1])); key.appendChild(it);
         });
         tc.appendChild(key);
@@ -4588,7 +4650,9 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     if (!gd || !gd.headlines.length){
       hc.appendChild(elx("p", "note", "ยังไม่มีหัวข่าว"));
     } else {
-      gd.headlines.slice(0, 8).forEach(function(a){
+      var hl8 = gd.headlines.slice(0, 8);
+      hl8.forEach(function(a, hi){
+        if (!HLALL && hi >= 4) return;
         var node = a.url ? elx("a", "headline") : elx("div", "headline");
         if (a.url){ node.href = a.url; node.target = "_blank"; node.rel = "noopener noreferrer"; }
         var hb = headlineBias(a.title);
@@ -4604,8 +4668,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         row.appendChild(body); node.appendChild(row);
         hc.appendChild(node);
       });
+      if (hl8.length > 4){
+        var hm = elx("button", "btn-sm rel-more", HLALL ? "ย่อเหลือ 4 หัวข่าว" : "ดูหัวข่าวทั้งหมด " + hl8.length + " รายการ");
+        hm.type = "button"; hm.onclick = function(){ HLALL = !HLALL; renderGeo(); };
+        hc.appendChild(hm);
+      }
       if (gd.headStale) hc.appendChild(elx("p", "note", "⚠ ดึงหัวข่าวชุดใหม่ไม่สำเร็จรอบนี้ (GDELT ช้าหรือจำกัดอัตรา) จึงแสดงชุดล่าสุดที่มี ดูเวลาของแต่ละข่าวประกอบ ระบบลองใหม่เองใน 2 นาที"));
-      hc.appendChild(elx("p", "note", "ลูกศรเขียว ▲ = ข่าวตึงเครียดขึ้น มักหนุนทอง · ลูกศรแดง ▼ = ข่าวผ่อนคลาย มักกดทอง · ↕ = ผสม · – = เป็นกลาง อ่านจากคำสำคัญในพาดหัวเท่านั้น เป็นการอ่านเบื้องต้น ไม่ใช่การพยากรณ์ ข่าวสงครามที่ดันน้ำมันและดอลลาร์ขึ้นแรงอาจกลบแรงหนุนทองได้ ต้องเช็ก 4 ช่องทางส่งผ่านด้านล่างก่อนตัดสินใจ"));
+      hc.appendChild(elx("p", "note", "ลูกศรเขียว ▲ = ข่าวตึงเครียดขึ้น มักหนุนราคาทองคำ · ลูกศรแดง ▼ = ข่าวผ่อนคลาย มักกดราคาทองคำ · ↕ = ผสม · – = เป็นกลาง อ่านจากคำสำคัญในพาดหัวเท่านั้น เป็นการอ่านเบื้องต้น ไม่ใช่การพยากรณ์ ข่าวสงครามที่ดันน้ำมันและดอลลาร์ขึ้นแรงอาจกลบแรงหนุนราคาทองคำได้ ต้องเช็ก 4 ช่องทางส่งผ่านด้านล่างก่อนตัดสินใจ"));
       hc.appendChild(elx("p", "note", "ข้อความจากเว็บภายนอก เปิดลิงก์ในแท็บใหม่ ตรวจสอบจากแหล่งต้นทางก่อนเชื่อ"));
     }
 
@@ -4637,7 +4706,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       : "ยังไม่มีข้อมูล Tone ให้ประเมินเอง";
     if (an.oilPct !== null){
       GEOUI.s2.textContent = "อ่านอัตโนมัติ: Brent " + sign(an.oilPct, 2, "% วันนี้") + " · "
-        + (an.oilPct >= 2.5 ? "น้ำมันพุ่งแรง เสี่ยงดันเงินเฟ้อและท่าทีดอกเบี้ย (กดทอง) แม้ความตึงเครียดเองอาจหนุน Safe Haven"
+        + (an.oilPct >= 2.5 ? "น้ำมันพุ่งแรง เสี่ยงดันเงินเฟ้อและท่าทีดอกเบี้ย (กดราคาทองคำ) แม้ความตึงเครียดเองอาจหนุน Safe Haven"
         : (an.oilPct <= -2.5 ? "น้ำมันร่วงแรง ไม่มีแรงกดดันเงินเฟ้อจากพลังงาน ข่าวยังไม่ส่งผ่านทางน้ำมัน" : "น้ำมันทรงตัว ยังไม่เห็นผลต่อต้นทุนพลังงาน"));
     } else GEOUI.s2.textContent = "ไม่มีข้อมูลราคาน้ำมัน";
     var u = c.usdPct, rc = c.ryChg, yc = c.y10Chg;
@@ -4645,7 +4714,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       + " · US10Y " + (yc === null || yc === undefined ? "—" : sign(yc, 2, " pp (5 วัน)"))
       + " · Real Yield " + (rc === null || rc === undefined ? "—" : sign(rc, 2, " pp (5 วัน)") + (sig.ryFromFred ? " [FRED]" : " [ประมาณ]"))
       + " · VIX " + (c.vixLvl === null || c.vixLvl === undefined ? "—" : fmt(c.vixLvl, 1))
-      + ((rc !== null && rc !== undefined && rc > 0.03) ? " → Yield สูงขึ้น กดดันทอง" : ((rc !== null && rc !== undefined && rc < -0.03) ? " → Yield ลดลง ช่วยหนุนทอง" : " → Yield ไม่ได้ขยับแรง"));
+      + ((rc !== null && rc !== undefined && rc > 0.03) ? " → Yield สูงขึ้น กดดันทอง" : ((rc !== null && rc !== undefined && rc < -0.03) ? " → Yield ลดลง ช่วยหนุนราคาทองคำ" : " → Yield ไม่ได้ขยับแรง"));
     var newest = gd && gd.headlines.length ? gd.headlines[0].seen : "";
     GEOUI.s4.textContent = newest && newest.length >= 13
       ? "อ่านอัตโนมัติ: หัวข่าวล่าสุดใน snapshot เวลา " + newest.slice(6, 8) + "/" + newest.slice(4, 6) + " " + newest.slice(9, 11) + ":" + newest.slice(11, 13) + " UTC · "
@@ -4662,7 +4731,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var cn = GEOUI.concl;
     cn.className = "concl " + an.lean; cn.textContent = "";
     cn.appendChild(elx("b", "t", an.title));
-    cn.appendChild(elx("p", null, "ทิศที่เอียง: " + (an.lean === "bull" ? "หนุนทอง" : (an.lean === "bear" ? "กดทอง" : "ผสม/ยังไม่ชัด"))
+    cn.appendChild(elx("p", null, "ทิศที่เอียง: " + (an.lean === "bull" ? "หนุนราคาทองคำ" : (an.lean === "bear" ? "กดราคาทองคำ" : "ผสม/ยังไม่ชัด"))
       + " · สรุปจากข้อมูลสดและสิ่งที่คุณระบุไว้ ใช้ประกอบการตัดสินใจ ไม่ใช่สัญญาณเข้า–ออก"));
     an.notes.forEach(function(t){ cn.appendChild(elx("p", null, "• " + t)); });
     cn.appendChild(elx("p", null, "จุดหักล้าง:"));
