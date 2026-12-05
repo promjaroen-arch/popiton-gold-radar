@@ -1039,12 +1039,13 @@ details.ev-more,details.expl{transition:background .3s}
 
 body{background:transparent!important}
 
-.tvbox{padding:10px;margin-bottom:12px}
-.tv-slot{min-height:420px;position:relative}.tv-slot.tall{min-height:520px}
+.tvbox{padding:12px 12px 8px}
+.tv-slot{min-height:380px;position:relative;max-width:100%;overflow:hidden}.tvbox .tradingview-widget-container{max-width:100%}
 .tv-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tv-sel button{border:1px solid rgba(255,255,255,.9);background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,248,232,.34));border-radius:999px;padding:6px 12px;font:600 12.5px var(--font-display);color:var(--gold-ink);min-height:36px;cursor:pointer}
 .tv-sel button[aria-pressed="true"]{background:linear-gradient(135deg,#f6e2af,#e4be55);color:#3b2a05}
 .tv-fail{padding:24px 14px;text-align:center;color:var(--muted);font-size:13px}
+#thai-card:has(#thai-msg){display:none}
 </style>
 </head>
 <body>
@@ -1078,9 +1079,8 @@ body{background:transparent!important}
   <div class="wrap">
     <div class="tabs" role="tablist" id="tabs">
       <button class="tab" type="button" role="tab" id="tab-overview" data-p="overview" aria-selected="true">ภาพรวม</button>
-      <button class="tab" type="button" role="tab" id="tab-factors"  data-p="factors"  aria-selected="false">ปัจจัย</button>
-      <button class="tab" type="button" role="tab" id="tab-tech"    data-p="tech"    aria-selected="false">เทคนิคัล</button>
       <button class="tab" type="button" role="tab" id="tab-events"   data-p="events"   aria-selected="false">เรดาร์ข่าว</button>
+      <button class="tab" type="button" role="tab" id="tab-factors"  data-p="factors"  aria-selected="false">ปัจจัย</button>
       <button class="tab" type="button" role="tab" id="tab-geo"      data-p="geo"      aria-selected="false">ภูมิรัฐศาสตร์</button>
       <button class="tab" type="button" role="tab" id="tab-history"  data-p="history"  aria-selected="false">ประวัติ</button>
       <button class="tab" type="button" role="tab" id="tab-learn"    data-p="learn"    aria-selected="false">ความรู้</button>
@@ -1125,6 +1125,7 @@ body{background:transparent!important}
       <div class="card" id="thai-card"><p class="note" id="thai-msg">กำลังโหลดอัตราแลกเปลี่ยน…</p></div>
       </div>
 
+      <div class="hero-col">
       <div class="card">
         <div class="card-hd">
           <h2>Macro / Yield / USD Bias</h2>
@@ -1150,18 +1151,15 @@ body{background:transparent!important}
 
         <div class="alerts" id="alerts"></div>
       </div>
+      <div class="card tvbox" id="ta-card">
+        <div class="card-hd"><h2>การวิเคราะห์ทางเทคนิค</h2><span class="eyebrow">XAU/USD · TradingView</span></div>
+        <div id="tv-ta" class="tv-slot"></div>
+        <p class="note">ข้อมูลและวิดเจ็ตโดย <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> (OANDA:XAUUSD) · ใช้ประกอบการตัดสินใจ ไม่ใช่คำแนะนำลงทุน · ไม่ถูกรวมในคะแนน Macro ด้านบน</p>
+      </div>
+      </div>
 
     </div>
   </div>
-
-  <!-- ============ NARRATIVE ============ -->
-  <section id="narr-sec">
-    <div class="sec-hd">
-      <h2>สรุปภาพรวมแบบอ่านง่าย</h2>
-      <p>สรุปจากปัจจัยที่มีน้ำหนักมากที่สุด 3 อันดับแรกในขณะนี้</p>
-    </div>
-    <div class="narr"><ol id="narrative"><li>กำลังประมวลผล…</li></ol></div>
-  </section>
 
   <!-- ============ CATALYST / SUMMARY / MATRIX ============ -->
   <section id="split-sec">
@@ -1188,6 +1186,15 @@ body{background:transparent!important}
   </section>
 
   <!-- ============ FACTORS ============ -->
+  <!-- ============ NARRATIVE ============ -->
+  <section id="narr-sec">
+    <div class="sec-hd">
+      <h2>สรุปภาพรวมแบบอ่านง่าย</h2>
+      <p>สรุปจากปัจจัยที่มีน้ำหนักมากที่สุด 3 อันดับแรกในขณะนี้</p>
+    </div>
+    <div class="narr"><ol id="narrative"><li>กำลังประมวลผล…</li></ol></div>
+  </section>
+
   </div><div class="panel" id="p-factors" role="tabpanel" aria-labelledby="tab-factors" hidden>
   <section id="factors-sec">
     <div class="sec-hd">
@@ -1556,11 +1563,6 @@ body{background:transparent!important}
     </details>
   </section>
 
-  </div><div class="panel" id="p-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
-    <section class="sec-hd"><h2>เทคนิคัลทองคำ (XAU/USD)</h2><p>มาตรวัดสรุปจากอินดิเคเตอร์หลายสิบตัวและกราฟสด จาก TradingView</p></section>
-    <div class="card tvbox"><div class="tv-sel" id="tv-sel" role="group" aria-label="กรอบเวลา"></div><div id="tv-ta" class="tv-slot"></div></div>
-    <div class="card tvbox"><div id="tv-chart" class="tv-slot tall"></div></div>
-    <p class="note" id="tv-note">ข้อมูลและวิดเจ็ตโดย <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> (สัญลักษณ์ OANDA:XAUUSD) · ใช้เพื่อประกอบการตัดสินใจ ไม่ใช่คำแนะนำลงทุน · ตัวเลขในวิดเจ็ตไม่ถูกนำไปรวมกับคะแนน Macro ของหน้านี้ · ความสดของราคาขึ้นกับผู้ให้ข้อมูลของ TradingView ดูป้ายบนวิดเจ็ต</p>
   </div><div class="panel" id="p-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
   <!-- ============ SOURCES ============ -->
   <section>
@@ -1709,14 +1711,13 @@ body{background:transparent!important}
   function setTxt(el, t){ if (el) el.textContent = t; }
 
   // ---------- tabs ----------
-  var PANELS = ["overview","factors","tech","events","geo","history","learn","sources"];
+  var PANELS = ["overview","events","factors","geo","history","learn","sources"];
   var CURPANEL = "overview";
 
   function showPanel(name){
     if (PANELS.indexOf(name) < 0) name = "overview";
     CURPANEL = name;
     if (name === "history") { try { startBacktest(); } catch(e){} }
-    if (name === "tech") { try { tvInit(); } catch(e){} }
     for (var i = 0; i < PANELS.length; i++){
       var k = PANELS[i];
       var pn = document.getElementById("p-" + k);
@@ -1726,46 +1727,32 @@ body{background:transparent!important}
     }
   }
 
-  // ---------- TradingView embeds (loaded only when the tab is first opened) ----------
-  var TV = {loaded:false, interval:"60"};
-  function tvEmbed(host, src, cfg){
-    host.textContent = "";
+  // ---------- TradingView technical-analysis gauge (loaded when its card nears the screen) ----------
+  function tvLoad(){
+    var host = $("tv-ta"); if (!host || host.getAttribute("data-on")) return; host.setAttribute("data-on", "1");
     var wrap = document.createElement("div"); wrap.className = "tradingview-widget-container";
     var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; wrap.appendChild(inner);
-    var sc = document.createElement("script"); sc.type = "text/javascript"; sc.async = true;
-    sc.src = "https://s3.tradingview.com/external-embedding/" + src;
-    sc.text = JSON.stringify(cfg);
+    var sc = document.createElement("script"); sc.async = true;
+    sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
+    sc.text = JSON.stringify({interval:"1h", width:"100%", height:380, isTransparent:true, symbol:"OANDA:XAUUSD", showIntervalTabs:true, displayMode:"single", locale:"th_TH", colorTheme:"light"});
     wrap.appendChild(sc); host.appendChild(wrap);
     setTimeout(function(){
       if (!host.querySelector("iframe")){
         var f = document.createElement("p"); f.className = "tv-fail";
-        f.textContent = "โหลดวิดเจ็ต TradingView ไม่สำเร็จ (ออฟไลน์หรือถูกบล็อกโดยเบราว์เซอร์/โฆษณา) ลองรีเฟรช หรือเปิด tradingview.com/symbols/XAUUSD/technicals/";
+        f.textContent = "โหลดวิดเจ็ต TradingView ไม่สำเร็จ (ออฟไลน์หรือถูกบล็อก) ลองรีเฟรช";
         host.appendChild(f);
       }
     }, 9000);
   }
-  function tvRender(){
-    tvEmbed($("tv-ta"), "embed-widget-technical-analysis.js", {interval: TV.interval === "60" ? "1h" : TV.interval === "240" ? "4h" : TV.interval === "D" ? "1D" : TV.interval + "m",
-      width:"100%", height:420, isTransparent:true, symbol:"OANDA:XAUUSD", showIntervalTabs:true, displayMode:"single", locale:"th_TH", colorTheme:"light"});
-  }
   function tvInit(){
-    if (TV.loaded) return; TV.loaded = true;
-    var sel = $("tv-sel");
-    [["5","5 นาที"],["15","15 นาที"],["60","1 ชม."],["240","4 ชม."],["D","รายวัน"]].forEach(function(x){
-      var b = document.createElement("button"); b.type = "button"; b.textContent = x[1];
-      b.setAttribute("aria-pressed", x[0] === TV.interval ? "true" : "false");
-      b.addEventListener("click", function(){
-        TV.interval = x[0];
-        sel.querySelectorAll("button").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-        tvRender();
-        tvEmbed($("tv-chart"), "embed-widget-advanced-chart.js", {autosize:true, symbol:"OANDA:XAUUSD", interval:x[0], timezone:"Asia/Bangkok", theme:"light", style:"1", locale:"th_TH", allow_symbol_change:false, hide_side_toolbar:true, support_host:"https://www.tradingview.com"});
-      });
-      sel.appendChild(b);
-    });
-    tvRender();
-    tvEmbed($("tv-chart"), "embed-widget-advanced-chart.js", {autosize:true, symbol:"OANDA:XAUUSD", interval:TV.interval, timezone:"Asia/Bangkok", theme:"light", style:"1", locale:"th_TH", allow_symbol_change:false, hide_side_toolbar:true, support_host:"https://www.tradingview.com"});
+    var card = $("ta-card"); if (!card) return;
+    if ("IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); tvLoad(); } }, {rootMargin:"300px"});
+      io.observe(card);
+    } else tvLoad();
   }
   function initTabs(){
+    try { tvInit(); } catch(e){}
     var bar = $("tabs");
     if (!bar) return;
     bar.addEventListener("click", function(e){
