@@ -11,4 +11,5 @@ jobs:
       - name: Refresh stored feed and back-fill gold prices
         env:
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
-        run: curl -fsS --max-time 60 --retry 2 -H "x-refresh-token: $REFRESH_TOKEN" https://popiton-gold-radar.vercel.app/api/refresh
+        run: |
+          curl -fsS --max-time 60 --retry 2 -H "x-refresh-token: $REFRESH_TOKEN" https://popiton-gold-radar.vercel.app/api/refresh
