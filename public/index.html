@@ -192,8 +192,6 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
 .q-row .q-note{font-size:11.5px;color:var(--fg-dim);line-height:1.5}
 .quota-bar .q-foot{margin-top:6px;font-size:11.5px;color:var(--fg-dim);line-height:1.55}
 @media (max-width:520px){.q-row{grid-template-columns:auto 1fr}.q-row .q-note{grid-column:1/-1}.q-row .q-time{font-size:20px;justify-self:end}}
-#push-btn{white-space:nowrap}
-@media (max-width:620px){#push-btn{grid-column:1/-1;grid-row:3;justify-self:start;min-height:40px}}
 .oil-bar{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;margin:10px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid;position:relative}
 .oil-bar .ob-arw{font:700 40px/1 var(--font-display)}
 .oil-bar .ob-main b{display:block;font-family:var(--font-display);font-size:15px;line-height:1.35}
@@ -739,6 +737,19 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .rel-filter button{font:600 12px var(--font-body);color:var(--fg-dim);background:var(--surface-2);border:1px solid var(--line-soft);
   border-radius:99px;padding:5px 12px;cursor:pointer;min-height:32px}
 .rel-filter button[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.ev .cons-box:empty{display:none}
+.ev-grid{align-items:start}
+.ev-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--gold-ink);padding:9px 12px;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.ev-more>summary::-webkit-details-marker{display:none}
+.ev-more>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-right:3px}
+.ev-more[open]>summary::after{transform:rotate(-135deg)}
+.ev-more>summary:focus-visible,.blk-hd:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ev-more>*:not(summary){margin-top:11px}
+.hist-block.fold>.blk-hd{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.hist-block.fold>.blk-hd::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold-ink);border-bottom:2px solid var(--gold-ink);transform:rotate(-135deg);transition:transform .15s;margin-right:4px}
+.hist-block.fold.closed>.blk-hd::after{transform:rotate(45deg)}
+.hist-block.fold.closed>*:not(.blk-hd){display:none}
+.hist-block.fold:not(.closed)>.blk-hd{margin-bottom:12px}
 .off-row{padding:8px 0;border-bottom:1px solid var(--line-soft)}.off-row a{color:var(--fg);text-decoration:none;font-weight:600;line-height:1.4}.off-row a:hover{color:var(--gold-ink);text-decoration:underline}.off-meta{font-size:12px;color:var(--muted);margin-top:3px}
 .rel-card{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:11px;padding:12px 13px;margin:0 0 10px}
 .rel-card.ok{border-left:3px solid var(--bull)}.rel-card.bad{border-left:3px solid var(--bear)}
@@ -809,7 +820,6 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <span class="lbl" id="sound-lbl">เปิดเสียงเตือน</span>
     </button>
     <button class="btn" id="refresh" type="button">รีเฟรช</button>
-    <button class="btn" id="push-btn" type="button" hidden title="รับการแจ้งเตือนเข้าโทรศัพท์แม้ปิดหน้าเว็บ">แจ้งเตือนมือถือ</button>
   </div>
   <div class="wrap">
     <div class="tabs" role="tablist" id="tabs">
@@ -886,6 +896,15 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     </div>
   </div>
 
+  <!-- ============ NARRATIVE ============ -->
+  <section id="narr-sec">
+    <div class="sec-hd">
+      <h2>สรุปภาพรวมแบบอ่านง่าย</h2>
+      <p>สรุปจากปัจจัยที่มีน้ำหนักมากที่สุด 3 อันดับแรกในขณะนี้</p>
+    </div>
+    <div class="narr"><ol id="narrative"><li>กำลังประมวลผล…</li></ol></div>
+  </section>
+
   <!-- ============ CATALYST / SUMMARY / MATRIX ============ -->
   <section id="split-sec">
     <div class="sec-hd">
@@ -919,15 +938,6 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     <div class="chart-box" id="chart-box">
       <p class="note" id="chart-msg" style="margin:0">กำลังโหลดกราฟ…</p>
     </div>
-  </section>
-
-  <!-- ============ NARRATIVE ============ -->
-  <section>
-    <div class="sec-hd">
-      <h2>สรุปภาพรวมแบบอ่านง่าย</h2>
-      <p>สรุปจากปัจจัยที่มีน้ำหนักมากที่สุด 3 อันดับแรกในขณะนี้</p>
-    </div>
-    <div class="narr"><ol id="narrative"><li>กำลังประมวลผล…</li></ol></div>
   </section>
 
   <!-- ============ FACTORS ============ -->
@@ -3051,6 +3061,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     card.appendChild(elx("div", "rel-src", src));
     return card;
   }
+  var RELALL = false;
   function renderReleases(){
     var host = $("hist-rel");
     if (!host) return;
@@ -3107,11 +3118,18 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         : "รอบของข่าวนี้ยังไม่มีรอบที่ตัวเลขต่างจากคาดพอจะนับ"));
     }
 
-    var shown = 0;
+    var shown = 0, total = 0;
     rounds.forEach(function(r){
       if (RELFILTER !== "all" && r.ev !== RELFILTER) return;
+      total++;
+      if (!RELALL && shown >= 6) return;
       host.appendChild(relCard(r)); shown++;
     });
+    if (total > 6){
+      var mb = elx("button", "btn-sm rel-more", RELALL ? "ย่อให้เหลือ 6 รอบล่าสุด" : "แสดงทั้งหมด " + total + " รอบ");
+      mb.type = "button"; mb.onclick = function(){ RELALL = !RELALL; renderReleases(); };
+      host.appendChild(mb);
+    }
     if (!shown) host.appendChild(elx("p", "hist-empty", "ไม่มีรอบของข่าวนี้"));
 
     var how = elx("div", "callout");
@@ -3166,11 +3184,14 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         r.appendChild(a); r.appendChild(b); rows.appendChild(r); return b;
       }
       var prevV = mkRow("ค่าก่อนหน้า"), baseV = mkRow("แนวโน้มล่าสุด"), consV = mkRow("Consensus ตลาด");
-      root.appendChild(rows);
-      var csrc = document.createElement("div"); csrc.className = "ev-src"; root.appendChild(csrc);
-
       var lean = document.createElement("div"); lean.className = "ev-lean"; root.appendChild(lean);
-      var inner = document.createElement("div"); inner.className = "ev-inner"; root.appendChild(inner);
+      // everything below the headline (numbers, sources, inputs, scenarios, links) folds away so ten cards stay scannable
+      var more = document.createElement("details"); more.className = "ev-more";
+      var sm = document.createElement("summary"); sm.textContent = "รายละเอียด · ป้อนตัวเลข · ลิงก์ตรวจค่าคาดการณ์";
+      more.appendChild(sm);
+      more.appendChild(rows);
+      var csrc = document.createElement("div"); csrc.className = "ev-src"; more.appendChild(csrc);
+      var inner = document.createElement("div"); inner.className = "ev-inner"; more.appendChild(inner);
 
       var inp = document.createElement("div");
       inp.className = "ev-in" + (ev.rule === "manual" ? " three" : "");
@@ -3200,10 +3221,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var rIn = document.createElement("input"); rIn.type = "text"; rIn.inputMode = "decimal";
       rIn.id = "r-"+ev.id; rIn.placeholder = "เช่น +20 หรือ -15"; rIn.title = "ส่วนที่ตัวเลขงวดก่อนถูกปรับแก้ (ขึ้น = บวก, ลง = ลบ)";
       wr.appendChild(lr); wr.appendChild(rIn); inp.appendChild(wr);
-      root.appendChild(inp);
+      more.appendChild(inp);
 
-      var scn = document.createElement("div"); scn.className = "scn"; root.appendChild(scn);
-      var out = document.createElement("div"); out.className = "ev-out"; root.appendChild(out);
+      var scn = document.createElement("div"); scn.className = "scn"; more.appendChild(scn);
+      var out = document.createElement("div"); out.className = "ev-out"; more.appendChild(out);
 
       var lrow = document.createElement("div"); lrow.className = "ev-links";
       var lhint = document.createElement("span");
@@ -3218,13 +3239,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         var ex = document.createElement("span"); ex.className = "ext"; ex.textContent = "\u2197";
         a.appendChild(ex); lrow.appendChild(a);
       });
-      root.appendChild(lrow);
+      more.appendChild(lrow);
 
       var foot = document.createElement("div"); foot.className = "ev-foot";
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-sm";
       btn.textContent = "บันทึกราคาก่อนข่าว";
       var pre = document.createElement("span"); pre.className = "ev-pre";
-      foot.appendChild(btn); foot.appendChild(pre); root.appendChild(foot);
+      foot.appendChild(btn); foot.appendChild(pre); more.appendChild(foot); root.appendChild(more);
 
       fIn.addEventListener("change", function(){
         var v = parseFloat(fIn.value.replace(/,/g,""));
@@ -3554,7 +3575,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     try { reorderEvents(); } catch(e){}
     try { renderCalendar(); } catch(e){ console.error(e); }
-    try { renderHistory(); renderSeriesHistory(); renderReleases(); } catch(e){}
+    try { renderHistory(); renderSeriesHistory(); foldBlocks("#hist-series > .hist-block", false); renderReleases(); } catch(e){}
 
     // pre-release siren
     var sir = $("siren-global"); sir.textContent = "";
@@ -4468,6 +4489,23 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     inval.push("ในภาวะวิกฤตรุนแรง ทองอาจขึ้นพร้อมดอลลาร์ หรือ Liquidity Crunch ทำให้ทองลงพร้อมหุ้นได้");
     return {channel:channel, lean:lean, title:title, notes:notes, inval:inval, g:g, oilPct:oilPct};
   }
+
+  // ---- fold long blocks (history tab) so the page is a list of headings first ----
+  var FOLDOPEN = {};
+  function foldBlocks(sel, openFirst){
+    var blocks = document.querySelectorAll(sel || "#history-sec > .hist-block");
+    Array.prototype.forEach.call(blocks, function(b, idx){
+      var hd = b.querySelector("h3"); if (!hd || b.classList.contains("fold")) return;
+      b.classList.add("fold"); hd.classList.add("blk-hd");
+      hd.setAttribute("role", "button"); hd.tabIndex = 0;
+      var key = hd.textContent;
+      function set(open){ FOLDOPEN[key] = open; b.classList.toggle("closed", !open); hd.setAttribute("aria-expanded", open ? "true" : "false"); }
+      set(key in FOLDOPEN ? FOLDOPEN[key] : (openFirst !== false && idx === 0));
+      hd.addEventListener("click", function(){ set(b.classList.contains("closed")); });
+      hd.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); set(b.classList.contains("closed")); } });
+    });
+  }
+  foldBlocks();
 
   // ---- official-source news (api/feeds) ----
   function loadOfficial(){

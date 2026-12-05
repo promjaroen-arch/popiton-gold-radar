@@ -13,7 +13,9 @@ const { chromium } = require("playwright");
       ck((await p.$eval("#p-" + t, e => e.innerText.trim().length)) > 40, w + " tab empty: " + t);
     }
     await p.click("#tab-history");
-    const cards = await p.$$eval("#hist-rel .rel-card", e => e.length); ck(cards === 16, w + " release cards " + cards);
+    const cards = await p.$$eval("#hist-rel .rel-card", e => e.length); ck(cards === 6, w + " release cards " + cards);
+    await p.click("#hist-rel .rel-more"); await p.waitForTimeout(200);
+    const all = await p.$$eval("#hist-rel .rel-card", e => e.length); ck(all === 16, w + " all release cards " + all);
     await p.click("#tab-sources");
     const src = await p.$eval("#p-sources", e => e.innerText);
     ck(/FRED/.test(src) && /ForexFactory/.test(src), w + " sources mention snapshots");
