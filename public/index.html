@@ -1907,11 +1907,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 1: Real Yield (weight 25) ---
     F.push({
-      key:"ry", w:23, name:"Real Yield (10 ปี)",
+      key:"ry", w:25, name:"Real Yield (10 ปี)",
       sub:"ต้นทุนค่าเสียโอกาสของการถือทอง — ตัวแปรที่สัมพันธ์กับทองแรงที่สุด",
       val: ryNow === null ? null : fmt(ryNow,2) + "%",
       valSub: ryChg === null ? (ryDate ? "ณ " + ryDate : "") : sign(ryChg,2," pp เทียบ 5 วันทำการ"),
-      score: step(ryChg === null ? null : -ryChg, 0.03, 0.10),
+      score: step(ryChg === null ? null : -ryChg, 0.04, 0.12),
       read: ryChg === null ? "ยังไม่พอคำนวณการเปลี่ยนแปลง"
         : (ryChg < -0.001 ? "ผลตอบแทนแท้จริงลดลง → ถือทองเสียโอกาสน้อยลง"
         : (ryChg > 0.001 ? "ผลตอบแทนแท้จริงสูงขึ้น → พันธบัตรน่าสนใจกว่าทอง"
@@ -1921,11 +1921,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 2: Fed policy rate (weight 8) ---
     F.push({
-      key:"ffr", w:8, name:"ดอกเบี้ยนโยบาย Fed",
+      key:"ffr", w:3, name:"ดอกเบี้ยนโยบาย Fed",
       sub:"อัตราที่เกิดขึ้นจริงรายเดือน — ไม่ใช่ความคาดหวังล่วงหน้าของตลาด",
       val: ffrNow === null ? null : fmt(ffrNow,2) + "%",
       valSub: ffrChg === null ? (ffrDate ? "ณ " + ffrDate : "") : sign(ffrChg,2," pp เทียบเดือนก่อน"),
-      score: step(ffrChg === null ? null : -ffrChg, 0.05, 0.20),
+      score: step(ffrChg === null ? null : -ffrChg, 0.10, 0.25),
       read: ffrChg === null ? "ยังไม่พอเทียบเดือนก่อนหน้า"
         : (ffrChg < -0.01 ? "Fed ผ่อนคลายนโยบาย → ลดต้นทุนค่าเสียโอกาสของการถือทอง"
         : (ffrChg > 0.01 ? "Fed ยังตึงตัว → กดดันทองผ่านต้นทุนค่าเสียโอกาส"
@@ -1933,17 +1933,45 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       errKey:["ffr"]
     });
 
-    // --- factor 3: US10Y nominal (weight 9) ---
+    // --- factor 3: 10Y breakeven inflation (weight 7) ---
+    // Nominal 10Y = real yield + breakeven, and real yield is already scored above,
+    // so scoring nominal again would double-count rates. Breakeven is the independent piece:
+    // rising inflation expectations (with real yield flat) help gold as an inflation hedge.
+    var beSer = fredSeries("T10YIE"), beChg = null, beVal = beNow, beDate = ryDate, beFred = false;
+    if (beSer && beSer.length >= 7){
+      beVal = beSer[beSer.length-1][1]; beDate = beSer[beSer.length-1][0];
+      beChg = beVal - beSer[beSer.length-6][1]; beFred = true;
+    } else if (rys && rys.length > 1){
+      var bb = rys[Math.min(5, rys.length-1)]; if (bb) beChg = rys[0].be - bb.be;
+    }
     F.push({
-      key:"y10", w:8, name:"US10Y (Nominal)",
-      sub:"ผลตอบแทนพันธบัตรรัฐบาลสหรัฐฯ 10 ปี",
-      val: y10Now === null ? null : fmt(y10Now,2) + "%",
-      valSub: y10Chg === null ? (ryDate ? "ณ " + ryDate : "") : sign(y10Chg,2," pp เทียบ 5 วันทำการ"),
-      score: step(y10Chg === null ? null : -y10Chg, 0.03, 0.10),
-      read: y10Chg === null ? "ยังไม่พอคำนวณการเปลี่ยนแปลง"
-        : (y10Chg > 0.001 ? "Yield ขึ้น — ต้องเช็กว่าขึ้นเพราะดอกเบี้ยจริงหรือเงินเฟ้อคาดการณ์"
-        : (y10Chg < -0.001 ? "Yield ลง — ลดแรงกดดันต่อทอง" : "ทรงตัว")),
-      errKey:["tsy"]
+      key:"be", w:7, name:"เงินเฟ้อคาดการณ์ 10 ปี (Breakeven)",
+      sub:"ตลาดคาดเงินเฟ้อเท่าไร — แยกจาก Real Yield เพื่อไม่ให้นับดอกเบี้ยซ้ำ",
+      val: beVal === null ? null : fmt(beVal,2) + "%",
+      valSub: beChg === null ? (beDate ? "ณ " + beDate : "") : sign(beChg,2," pp เทียบ 5 วันทำการ"),
+      score: step(beChg, 0.03, 0.08),
+      read: beChg === null ? "ยังไม่พอคำนวณการเปลี่ยนแปลง"
+        : (beChg > 0.001 ? "ตลาดคาดเงินเฟ้อสูงขึ้น → หนุนบทบาททองเป็นเครื่องป้องกันเงินเฟ้อ"
+        : (beChg < -0.001 ? "ความคาดหวังเงินเฟ้อลดลง → เหตุผลถือทองกันเงินเฟ้ออ่อนลง" : "ทรงตัว")),
+      errKey: beFred ? [] : ["tsy","infl"], _fred: beFred
+    });
+
+    // --- factor 3b: US 2Y yield (weight 10) — what the market expects the Fed to do ---
+    var y2s = fredSeries("DGS2"), y2Now = null, y2Chg = null, y2Date = null;
+    if (y2s && y2s.length >= 7){
+      y2Now = y2s[y2s.length-1][1]; y2Date = y2s[y2s.length-1][0];
+      y2Chg = y2Now - y2s[y2s.length-6][1];
+    }
+    F.push({
+      key:"y2", w:10, name:"US2Y — ตลาดคาดการณ์ดอกเบี้ย Fed",
+      sub:"ผลตอบแทนพันธบัตร 2 ปี สะท้อนความคาดหวังดอกเบี้ยล่วงหน้า (FRED DGS2)",
+      val: y2Now === null ? null : fmt(y2Now,2) + "%",
+      valSub: y2Chg === null ? (y2Date ? "ณ " + y2Date : "") : sign(y2Chg,2," pp เทียบ 5 วันทำการ"),
+      score: step(y2Chg === null ? null : -y2Chg, 0.05, 0.15),
+      read: y2Chg === null ? "ยังไม่มีข้อมูล US2Y (รอ snapshot FRED)"
+        : (y2Chg < -0.005 ? "ตลาดคาดดอกเบี้ยต่ำลง/ลดดอกเบี้ยเร็วขึ้น → หนุนทอง"
+        : (y2Chg > 0.005 ? "ตลาดคาดดอกเบี้ยสูงนานขึ้น → กดดันทอง" : "ความคาดหวังดอกเบี้ยทรงตัว")),
+      errKey:[]
     });
 
     // --- factor 4: USD (weight 18) ---
@@ -1956,7 +1984,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       usdRead += " · ตะกร้า FX ยืนยัน " + sign(fxPct,2,"%");
     }
     F.push({
-      key:"usd", w:17,
+      key:"usd", w:20,
       name: usdSrc === "uup" ? "ดัชนีดอลลาร์ (UUP ติดตาม DXY)" : "ดอลลาร์สหรัฐฯ (ตะกร้า FX)",
       sub: usdSrc === "uup"
         ? "กองทุน ETF ที่ติดตามตะกร้า DXY โดยตรง — ใช้เมื่อตลาดสหรัฐฯ เปิด"
@@ -1965,18 +1993,18 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       valSub: usdSrc === "uup"
         ? (uupLvl === null ? "" : "UUP " + fmt(uupLvl,2))
         : (eurPct === null ? "" : "EUR/USD " + sign(eurPct,2,"%") + (jpyPct===null?"":" · USD/JPY " + sign(jpyPct,2,"%"))),
-      score: step(usdPct === null ? null : -usdPct, 0.10, 0.30),
+      score: step(usdPct === null ? null : -usdPct, 0.15, 0.40),
       read: usdRead, stampKey: usdSrc === "uup" ? "uup" : "eur",
       errKey: usdSrc === "uup" ? ["uup"] : ["eur","jpy"]
     });
 
     // --- factor 5: VIX (weight 14) ---
     F.push({
-      key:"vix", w:13, name:"VIX — ดัชนีความกลัว",
+      key:"vix", w:8, name:"VIX — ดัชนีความกลัว",
       sub:"ยิ่งสูง = ตลาดยิ่งกลัว = แรงซื้อสินทรัพย์ปลอดภัย",
       val: vixLvl === null ? null : fmt(vixLvl,2),
       valSub: vixPct === null ? "" : sign(vixPct,2,"% วันนี้"),
-      score: step(vixPct, 3, 10),
+      score: step(vixPct, 5, 12),
       read: vixLvl === null ? "ไม่มีข้อมูล"
         : (vixLvl >= 25 ? "ระดับความกลัวสูง — ตลาดอยู่ในโหมด Risk Off"
         : (vixLvl <= 15 ? "ตลาดสงบมาก — บรรยากาศ Risk On กดดันทอง"
@@ -1986,7 +2014,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 6: S&P 500 (weight 13) ---
     F.push({
-      key:"spx", w:12, name:"S&P 500",
+      key:"spx", w:8, name:"S&P 500",
       sub:"ตัวแทนภาพรวม Risk On / Risk Off ของตลาดหุ้นสหรัฐฯ",
       val: S.spx ? fmt(num(S.spx.price),2) : null,
       valSub: spxPct === null ? "" : sign(spxPct,2,"% วันนี้"),
@@ -1999,7 +2027,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 7: NASDAQ (weight 9) ---
     F.push({
-      key:"ndx", w:8, name:"NASDAQ Composite",
+      key:"ndx", w:4, name:"NASDAQ Composite",
       sub:"หุ้นเทคโนโลยี — วัดความกล้าเสี่ยงที่ปลายสุดของตลาด",
       val: S.ndx ? fmt(num(S.ndx.price),2) : null,
       valSub: ndxPct === null ? "" : sign(ndxPct,2,"% วันนี้"),
@@ -2019,7 +2047,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       else { trendScore = -1; trendRead = "ราคาอยู่ใต้ MA50 โมเมนตัมระยะกลางเป็นลบ"; }
     }
     F.push({
-      key:"trend", w:5, name:"โมเมนตัมราคาทอง",
+      key:"trend", w:8, name:"โมเมนตัมราคาทอง",
       sub:"ตำแหน่งราคาเทียบค่าเฉลี่ย 50 และ 200 วัน",
       val: ma50 === null ? null : "MA50 " + fmt(ma50,0),
       valSub: ma200 === null ? "" : "MA200 " + fmt(ma200,0),
@@ -2032,7 +2060,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var oilPct = S.oil ? num(S.oil.changePercentage) : null;
     var oilMA50 = S.oil ? num(S.oil.priceAvg50) : null;
     F.push({
-      key:"oil", w:6, name:"น้ำมันดิบเบรนต์",
+      key:"oil", w:7, name:"น้ำมันดิบเบรนต์",
       sub:"ส่งผลสองทาง — ดันเงินเฟ้อ (หนุนราคาทองคำ) แต่ก็เร่ง Fed ให้ตึงตัว (กดราคาทองคำ)",
       val: oilPx === null ? null : "$" + fmt(oilPx,2),
       valSub: oilPct === null ? "" : sign(oilPct,2,"% วันนี้") + (oilMA50===null?"":" · MA50 " + fmt(oilMA50,0)),
@@ -2045,10 +2073,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     });
 
     // --- provider, group and frequency tags (Rule A and Rule D) ---
-    var GRP = {ry:"macro", ffr:"macro", y10:"macro", usd:"macro", vix:"cat", spx:"cat", ndx:"cat", trend:"cat", oil:"cat"};
-    var FRQ = {ry:"daily", ffr:"monthly", y10:"daily", usd:"live", vix:"live", spx:"live", ndx:"live", trend:"live", oil:"live"};
-    var PRV = {ry:"FMP", ffr:"FMP", y10:"FMP", usd:"Twelve Data", vix:"FMP", spx:"FMP", ndx:"FMP", trend:"FMP", oil:"FMP"};
-    F.forEach(function(f){ f.grp = GRP[f.key]; f.freq = FRQ[f.key]; f.src = PRV[f.key]; });
+    var GRP = {ry:"macro", ffr:"macro", y2:"macro", be:"macro", usd:"macro", vix:"cat", spx:"cat", ndx:"cat", trend:"cat", oil:"cat"};
+    var FRQ = {ry:"daily", ffr:"monthly", y2:"daily", be:"daily", usd:"live", vix:"live", spx:"live", ndx:"live", trend:"live", oil:"live"};
+    var PRV = {ry:"FMP", ffr:"FMP", y2:"FRED", be:"FMP", usd:"Twelve Data", vix:"FMP", spx:"FMP", ndx:"FMP", trend:"FMP", oil:"FMP"};
+    F.forEach(function(f){ f.grp = GRP[f.key]; f.freq = FRQ[f.key]; f.src = PRV[f.key];
+      if (f.key === "y2" || (f.key === "be" && f._fred)){ f.src = "FRED"; f.stampKey = "snapFred"; } });
 
     // --- the true TIPS real yield from FRED replaces the breakeven-based estimate when we have it ---
     var ryFromFred = false, ryApprox = ryNow;
@@ -2061,7 +2090,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       ryf.sub = "TIPS 10 ปีจริง (FRED DFII10) · บริบทรายวัน ไม่ใช่สัญญาณรายนาที";
       ryf.val = fmt(lastO[1], 2) + "%";
       ryf.valSub = sign(chgF, 2, " pp เทียบ 5 วันทำการ") + (ryApprox === null ? "" : " · ประมาณจาก FMP " + fmt(ryApprox, 2) + "%");
-      ryf.score = step(-chgF, 0.03, 0.10);
+      ryf.score = step(-chgF, 0.04, 0.12);
       ryf.read = chgF < -0.001 ? "ผลตอบแทนแท้จริงลดลง → ถือทองเสียโอกาสน้อยลง"
                : (chgF > 0.001 ? "ผลตอบแทนแท้จริงสูงขึ้น → พันธบัตรน่าสนใจกว่าทอง" : "แทบไม่เปลี่ยน → ไม่ให้แรงส่งทางใดทางหนึ่ง");
       ryf.errKey = [];
@@ -2221,7 +2250,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
       var nm = document.createElement("div"); nm.className = "f-name";
       var nb = document.createElement("b"); nb.textContent = f.name;
-      var FSRC = {ry:"tsy", ffr:"ffr", y10:"tsy", vix:"vix", spx:"spx", ndx:"ndx", trend:"goldFut", oil:"oil"};
+      var FSRC = {ry:"tsy", ffr:"ffr", be:"tsy", vix:"vix", spx:"spx", ndx:"ndx", trend:"goldFut", oil:"oil"};
       var chip = freshChip(f.stampKey || FSRC[f.key]);
       if (chip) nb.appendChild(chip);
       if (f.src){ var sbd = document.createElement("span"); sbd.className = "srcb"; sbd.textContent = f.src; nb.appendChild(sbd); }
@@ -3928,16 +3957,16 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     }).sort();
     if (dates.length < 20) return {ok:false, n:dates.length};
 
-    var W = {ry:23, y10:8, usd:17, vix:13, spx:12, ndx:8, oil:6};
+    var W = {ry:25, be:7, usd:20, vix:8, spx:8, ndx:4, oil:7};
     var rows = [];
     for (var i = 5; i < dates.length - 1; i++){
       var d = dates[i], p = dates[i-1], b5 = dates[i-5], nx = dates[i+1];
       var ryNow = y10[d] - be[d], ryOld = y10[b5] - be[b5];
       var f = {
-        ry:  step(-(ryNow - ryOld), 0.03, 0.10),
-        y10: step(-(y10[d] - y10[b5]), 0.03, 0.10),
-        usd: step( (eur[d]/eur[p] - 1) * 100, 0.10, 0.30),   // EUR up = USD down = good for gold
-        vix: step( (vix[d]/vix[p] - 1) * 100, 3, 10),
+        ry:  step(-(ryNow - ryOld), 0.04, 0.12),
+        be:  step(be[d] - be[b5], 0.03, 0.08),
+        usd: step( (eur[d]/eur[p] - 1) * 100, 0.15, 0.40),   // EUR up = USD down = good for gold
+        vix: step( (vix[d]/vix[p] - 1) * 100, 5, 12),
         spx: step(-((spx[d]/spx[p] - 1) * 100), 0.30, 1.00),
         ndx: step(-((ndx[d]/ndx[p] - 1) * 100), 0.40, 1.20),
         oil: step( (oil[d]/oil[p] - 1) * 100, 2.5, 6)
@@ -3951,7 +3980,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         return w ? Math.round(a / (2 * w) * 100) : null;
       }
       rows.push({date:d, score: Math.round(sum / (2 * ws) * 100), next: (gold[nx]/gold[d] - 1) * 100,
-                 mscore: sub(["ry","y10","usd"]), cscore: sub(["vix","spx","ndx","oil"])});
+                 mscore: sub(["ry","be","usd"]), cscore: sub(["vix","spx","ndx","oil"])});
     }
     if (rows.length < 15) return {ok:false, n:rows.length};
 
