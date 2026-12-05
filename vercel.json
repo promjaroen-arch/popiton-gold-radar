@@ -12,6 +12,9 @@
     },
     "api/store.js": {
       "maxDuration": 15
+    },
+    "api/refresh.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
