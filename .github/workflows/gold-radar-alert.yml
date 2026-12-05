@@ -1,0 +1,21 @@
+# Calls the Gold Radar alert endpoint every 5 minutes. The endpoint decides whether a high-impact
+# USD release is 45-65 minutes away, and LINE's retry key makes sure each one is only sent once.
+# Needs the repository secret ALERT_SECRET (same value as ALERT_SECRET on the Vercel project).
+# Note: GitHub only runs scheduled workflows from the default branch.
+name: Gold Radar LINE alert
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/alert
+        env:
+          ALERT_SECRET: ${{ secrets.ALERT_SECRET }}
+        run: |
+          test -n "$ALERT_SECRET" || { echo "ALERT_SECRET is not set"; exit 1; }
+          curl -fsS --retry 2 --max-time 60 -H "Authorization: Bearer $ALERT_SECRET" https://popiton-gold-radar.vercel.app/api/alert

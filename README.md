@@ -13,7 +13,7 @@ scripts/            build_snapshots.py, build_releases.py (rebuild seed JSON), l
 ```
 
 ## Deploy (Vercel)
-Root directory: `gold-radar`. Framework: Other. Set environment variables:
+Root directory: repo root (no subfolder). Framework: Other. Set environment variables:
 
 | name | what |
 |---|---|
