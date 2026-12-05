@@ -881,6 +881,15 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .expl-body{padding:0 14px 12px;display:grid;gap:10px}
 .expl-item b{display:block;font-size:12px;color:var(--fg);margin-bottom:2px}
 .expl-item p,.expl-item .note{margin:0 0 4px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+/* tick / cross in the corner of each history card */
+.rel-card,.ha{position:relative}
+.rel-card .rel-hd,.ha .ha-hd{padding-right:38px}
+.hv-mark{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--font-display);border:1.5px solid}
+.hv-mark.ok{color:var(--bull);background:var(--bull-bg);border-color:#a9d5bd}
+.hv-mark.bad{color:var(--bear);background:#fbe9e6;border-color:#e3b3ac}
+.hv-mark.neu{color:var(--muted);background:var(--surface);border-color:var(--line)}
+.hv-cond{margin:8px 0 10px;font-size:11.5px;line-height:1.55;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3070,6 +3079,14 @@ a.lnk .ext{opacity:.65;margin-left:3px}
            mv === null ? "" : sign(mv,2,"%"));
       card.appendChild(grid);
       var ref = (h.forecast == null) ? h.consensus : h.forecast;
+      var haImp = (act != null && ref != null && h.scale) ? ((act - ref) / h.scale) * (h.goldSign || -1) : null;
+      var haState = "neu", haWhy = "";
+      if (haImp === null) haWhy = act == null ? "ยังไม่มีค่าจริง" : "ไม่มีค่าคาดให้เทียบ";
+      else if (Math.abs(haImp) < 0.3) haWhy = "ค่าจริงใกล้ค่าคาด (ส่วนต่างต่ำกว่า 0.3 หน่วย)";
+      else if (mv === null) haWhy = "ยังไม่มีราคาทองก่อน/หลังประกาศ";
+      else if (Math.abs(mv) < 0.15) haWhy = "ราคาทองแทบไม่ขยับ (ต่ำกว่า 0.15%) — Price in แล้ว";
+      else haState = ((mv > 0) === (haImp > 0)) ? "ok" : "bad";
+      card.appendChild(hvMark(haState));
       var verdict = "";
       if (act != null && ref != null && h.scale){
         var imp = ((act - ref) / h.scale) * (h.goldSign || -1);
@@ -3080,6 +3097,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         }
       }
       if (verdict){ var vd = document.createElement("p"); vd.className = "ha-vd"; vd.textContent = verdict; card.appendChild(vd); }
+      card.appendChild(hvCond(haState, haImp, mv, "หลังประกาศ", haWhy));
       list.appendChild(card);
     });
     host.appendChild(list);
@@ -3132,6 +3150,24 @@ a.lnk .ext{opacity:.65;margin-left:3px}
   function evDef(id){ for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === id) return EVENTS[i]; return null; }
   function pctMove(a, b){ return (a == null || b == null || !a) ? null : (b / a - 1) * 100; }
   var FLAT_PCT = 0.10;
+  // tick / cross in the card corner: did the price move the way the theory pointed?
+  function hvMark(state){
+    var m = elx("span", "hv-mark " + state, state === "ok" ? "\u2713" : (state === "bad" ? "\u2717" : "\u2013"));
+    m.setAttribute("role", "img");
+    m.setAttribute("aria-label", state === "ok" ? "ราคาไปตามที่หลักการชี้" : (state === "bad" ? "ราคาสวนทางหลักการ" : "ยังสรุปไม่ได้ว่าตามหลักการหรือไม่"));
+    return m;
+  }
+  function hvState(kind){ return kind === "follow" ? "ok" : (kind === "against" ? "bad" : "neu"); }
+  function hvCond(state, imp, mv, mvLabel, why){
+    var t = "";
+    if (state === "ok" || state === "bad"){
+      t = "เงื่อนไข: ส่วนต่างจากคาด " + fmt(Math.abs(imp), 1) + " หน่วย (ต้อง ≥ 0.3) · ทอง " + sign(mv, 2, "%") + " " + mvLabel
+        + " " + (state === "ok" ? "ไปทางเดียวกับที่หลักการชี้" : "ไปทางตรงข้ามกับที่หลักการชี้");
+    } else {
+      t = "เงื่อนไข: " + (why || "ยังไม่เข้าเกณฑ์ตัดสิน") + " · ✓ ต้องมีส่วนต่าง ≥ 0.3 หน่วย และราคาทองขยับตามทิศที่หลักการชี้";
+    }
+    return elx("p", "hv-cond", t);
+  }
   function relVerdict(r){
     var def = evDef(r.ev) || {goldSign:-1, scale:1};
     var v = {m15:pctMove(r.px.pre, r.px.p15), m60:pctMove(r.px.pre, r.px.p60), m240:pctMove(r.px.pre, r.px.p240),
@@ -3191,11 +3227,19 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     hd.appendChild(elx("b", "", r.name));
     hd.appendChild(elx("span", "when", tzStamp(r.tMs)));
     card.appendChild(hd);
+    var hvS = hvState(v.kind);
+    card.appendChild(hvMark(hvS));
 
     var vd0 = elx("div", "rel-vd");                       // verdict first, numbers on demand
     vd0.appendChild(elx("span", "bd " + v.cls, v.label));
     vd0.appendChild(elx("span", "", v.text));
     card.appendChild(vd0);
+    card.appendChild(hvCond(hvS, v.imp, v.m15, "ใน 15 นาที",
+      v.kind === "inline" ? "ค่าจริงใกล้ค่าคาด (ส่วนต่างต่ำกว่า 0.3 หน่วย)"
+      : v.kind === "flat" ? "ราคาแทบไม่ขยับใน 15 นาที (Price in แล้ว)"
+      : v.kind === "fade" ? "ตามหลักใน 15 นาทีแรก แต่พลิกกลับภายใน 60 นาที"
+      : v.kind === "late" ? "สวนใน 15 นาทีแรก แต่กลับมาตามหลักที่ 60 นาที"
+      : "ข้อมูลไม่พอ (ขาดค่าคาดหรือราคา)"));
     var more = elx("details", "ev-more");
     more.appendChild(elx("summary", "", "ดูตัวเลข: คาด · จริง · ราคาทองหลังประกาศ"));
     var cmp = elx("div", "rel-cmp");
