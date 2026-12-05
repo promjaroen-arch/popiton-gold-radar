@@ -737,6 +737,15 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .rel-filter button{font:600 12px var(--font-body);color:var(--fg-dim);background:var(--surface-2);border:1px solid var(--line-soft);
   border-radius:99px;padding:5px 12px;cursor:pointer;min-height:32px}
 .rel-filter button[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+/* card hierarchy: bigger headings, smaller supporting text */
+.ev-top h3{font-size:17.5px;font-weight:700;letter-spacing:-.005em}
+.ev.isnext .ev-top h3{font-size:19.5px}
+.ev .cb-why{font-size:12px;line-height:1.55;color:var(--fg-dim);margin:0}
+.ev .cb-why:not([hidden])~.ev-lean{display:none}
+.ev-lean{font-size:11.5px;line-height:1.5}
+.ev-inner{font-size:11px;line-height:1.5}
+.ev-when{font-size:12px}.ev-when em{font-size:11px}
+.ev{gap:9px}
 .ev .cons-box:empty{display:none}
 .ev-grid{align-items:start}
 .ev-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--gold-ink);padding:9px 12px;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
