@@ -2201,13 +2201,21 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       else if (f.score < 0){ agreeNeg++; voting++; }
     }
     var score = wsum ? Math.round((sum / (2 * wsum)) * 100) : null;
+    // factors whose provider refused (quota) still show their last value: flag them and score the fresh ones alone
+    var staleF = [], fsum = 0, fw = 0;
+    F.forEach(function(f){
+      f.held = (f.errKey || []).some(function(k){ return ERR[k] && ERR[k].code === "rate_limited"; });
+      if (f.held && f.score !== null) staleF.push(f);
+      else if (f.score !== null){ fsum += f.score * f.w; fw += f.w; }
+    });
+    var scoreFresh = fw ? Math.round((fsum / (2 * fw)) * 100) : null;
     var conf = null;
     if (voting > 0 && score !== null){
       conf = Math.round((score >= 0 ? agreePos : agreeNeg) / voting * 100);
     }
 
     return {
-      factors:F, ryFromFred:ryFromFred, ryApprox:ryApprox, score:score, conf:conf, coverage:wsum,
+      staleF:staleF, scoreFresh:scoreFresh, freshW:fw, factors:F, ryFromFred:ryFromFred, ryApprox:ryApprox, score:score, conf:conf, coverage:wsum,
       ctx:{ryNow:ryNow, ryChg:ryChg, y10Now:y10Now, y10Chg:y10Chg, beNow:beNow, ryDate:ryDate,
            usdPct:usdPct, vixPct:vixPct, vixLvl:vixLvl, spxPct:spxPct, ndxPct:ndxPct, goldPct:goldPct}
     };
@@ -2243,6 +2251,13 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     if (nev && nev.left > 0 && nev.left < 3600000){
       a.unshift({k:"bear", ic:"!", h:"ใกล้ประกาศ " + nev.ev.name + " (" + cdText(nev.left) + ")",
         b:"ราคาทองมักสวิงรุนแรงทั้งสองทางในช่วงนี้ คะแนนด้านบนสะท้อนภาพก่อนข่าวเท่านั้น — ดูรายละเอียดและฉากทัศน์ที่หัวข้อ “เรดาร์ข่าว”"});
+    }
+    if (sig.staleF.length){
+      var sw = sig.staleF.reduce(function(t, f){ return t + f.w; }, 0);
+      a.unshift({k:"bear", ic:"⏳", h:"มี " + sig.staleF.length + " ปัจจัยใช้ค่าค้าง (โควตาแหล่งข้อมูลหมด)",
+        b:"คะแนนรวม " + (sig.score === null ? "—" : sign(sig.score, 0, "")) + " นับค่าค้างของ " + sig.staleF.map(function(f){ return f.name.split(" ")[0] + " (" + f.w + ")"; }).join(", ")
+          + " รวมน้ำหนัก " + sw + " · ถ้าใช้เฉพาะปัจจัยที่ยังสดอยู่ (" + sig.freshW + " น้ำหนัก) คะแนนคือ "
+          + (sig.scoreFresh === null ? "คำนวณไม่ได้" : sign(sig.scoreFresh, 0, "")) + " — ใช้สองตัวเลขนี้ประกอบกัน และอย่าตัดสินใจจากค่าค้าง"});
     }
     if (sig.coverage < 70){
       a.push({k:"warn", ic:"×", h:"ข้อมูลไม่ครบ", b:"น้ำหนักปัจจัยที่ดึงได้มีเพียง " + sig.coverage + " จาก 100 คะแนนที่แสดงจึงมีความแม่นยำลดลง ดูรายละเอียดที่ตาราง “แหล่งข้อมูล”"});
