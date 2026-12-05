@@ -6,6 +6,9 @@
     },
     "api/snap.js": {
       "maxDuration": 60
+    },
+    "api/feeds.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
