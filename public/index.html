@@ -930,6 +930,23 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 @keyframes hvBobU{50%{transform:translateY(-3px)}}
 @keyframes hvBobD{50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.hv-mark,.hvb-vs i,.in .hvb-t::after,.in .hvb-y{animation:none!important}.hvb-s{opacity:1;transform:none;animation:none!important}}
+/* light scenario-tile look (overrides the dark board) */
+.hvb{background:none;box-shadow:none;color:var(--text,#1d2b24);padding:0}
+.hvb-t b{text-shadow:none}
+.hvb-fc{background:#fdf1d0;box-shadow:none;border:2px solid #d9a521;color:#7a4e00}
+.hvb-ac{background:#e8eef9;box-shadow:none;border:2px solid #4a74c4;color:#1c3f8c}
+.hvb-t small{color:inherit;opacity:.85}.hvb-t::after{display:none}
+.hvb-vs{color:var(--muted)}.hvb-vs i{color:var(--bull)}
+.hvb-flow{gap:6px}.hvb-s{display:flex;flex-direction:column;align-items:center}
+.hvb-s{box-shadow:none;border:1.5px solid #e0cfa0;background:#faf3e3;padding:6px 4px 8px;border-radius:12px}
+.hvb-s.k-u{background:#e8f5ed;border-color:#b4d4c0}.hvb-s.k-d{background:#f9e6e3;border-color:#e3b3ac}
+.hvb-s em{background:none!important;padding:0;margin-bottom:2px;font-size:11.5px;font-weight:700}
+.hvb-s1 em{color:#6a3fc0}.hvb-s2 em{color:#b36508}.hvb-s3 em{color:#0b7d84}
+.hvb-y{text-shadow:none;font-size:22px}.hvb-y.u{color:#2f7a4f}.hvb-y.d{color:#b3453a}.hvb-y.n,.hvb-y.q{color:#8a6a1f}
+.hvb-s b{font-size:13.5px;font-weight:800;color:var(--muted)}
+.k-u b{color:#2f7a4f}.k-d b{color:#b3453a}
+.hvb-p{display:block;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:2px}
+.hvb-ar{color:var(--muted)}
 .hv-cond{margin:8px 0 10px;font-size:11.5px;line-height:1.55;color:var(--muted)}
 </style>
 </head>
@@ -3128,6 +3145,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       else haState = ((mv > 0) === (haImp > 0)) ? "ok" : "bad";
       card.appendChild(hvMark(haState));
       var hbo = hvDirs(act, ref, haImp, mv, 0.15);
+      hbo.d3p = h.preGold == null ? "" : fmt(h.preGold,2) + (h.postGold == null ? "" : " → " + fmt(h.postGold,2));
+      hbo.d1p = (act != null && ref != null) ? "คาด " + fmt(ref,2) + " · จริง " + fmt(act,2) : "";
       hbo.fc = ref == null ? "—" : fmt(ref, 2) + " " + u; hbo.ac = act == null ? "รอข้อมูล" : fmt(act, 2) + " " + u;
       hbo.fcLbl = h.consensus != null ? "Consensus" : "คุณคาด";
       card.appendChild(hvBoard(hbo));
@@ -3226,15 +3245,16 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     cmp.appendChild(tile("hvb-ac", "ประกาศจริง", o.ac));
     b.appendChild(cmp);
     var fl = elx("div", "hvb-flow");
-    function step(cl, lbl, d, txt){
-      var st = elx("div", "hvb-s " + cl); st.appendChild(elx("em", "", lbl));
-      st.appendChild(elx("span", "hvb-y " + d, HVSYM[d])); st.appendChild(elx("b", "", txt)); return st;
+    function step(cl, lbl, d, txt, sub){
+      var st = elx("div", "hvb-s " + cl + " k-" + d); st.appendChild(elx("em", "", lbl));
+      st.appendChild(elx("span", "hvb-y " + d, HVSYM[d])); st.appendChild(elx("b", "", txt));
+      if (sub) st.appendChild(elx("span", "hvb-p", sub)); return st;
     }
     fl.appendChild(step("hvb-s1", "ข้อมูลจริง", o.d1, o.d1t));
     fl.appendChild(elx("span", "hvb-ar", "\u203A"));
     fl.appendChild(step("hvb-s2", "หลักการชี้", o.d2, o.d2t));
     fl.appendChild(elx("span", "hvb-ar", "\u203A"));
-    fl.appendChild(step("hvb-s3", "ราคาทองวิ่งจริง", o.d3, o.d3t));
+    fl.appendChild(step("hvb-s3", "ทองวิ่งจริง", o.d3, o.d3t, o.d3p));
     b.appendChild(fl);
     hvWatch(b);
     return b;
@@ -3329,6 +3349,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var hvS = hvState(v.kind);
     card.appendChild(hvMark(hvS));
     var bo = hvDirs(r.actual, r.forecast, v.imp, v.m15, FLAT_PCT);
+    bo.d3p = r.px.pre == null ? "" : fmt(r.px.pre,2) + (r.px.p15 == null ? "" : " → " + fmt(r.px.p15,2));
+    bo.d1p = (r.actual != null && r.forecast != null) ? "คาด " + relVal(r,"f") + " · จริง " + relVal(r,"a") : "";
     bo.fc = relVal(r, "f"); bo.ac = r.actual == null ? "รอประกาศ" : relVal(r, "a"); bo.fcLbl = "ตลาดคาด";
     card.appendChild(hvBoard(bo));
 
