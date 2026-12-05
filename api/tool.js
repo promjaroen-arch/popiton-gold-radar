@@ -88,18 +88,57 @@ async function cached(key, fn) {
   return out;
 }
 
+const crypto = require("crypto");
+const db = require("../lib/db");
+const reqKey = (srv, tool, input) => srv + "|" + tool + "|" + JSON.stringify(input);
+const recId = key => "tool/" + crypto.createHash("sha1").update(key).digest("hex").slice(0, 20);
+
+// one live provider call (keys rotate, quota errors fall back to the in-memory last good value)
+async function live(srv, tool, input) {
+  const key = reqKey(srv, tool, input);
+  if (srv === "FMP") return cached(key, () => withKeys("FMP", k => fmp(input, k)));
+  if (srv === "Twelve Data") return cached(key, () => withKeys("TWELVEDATA", k => td(tool, input, k)));
+  return { status: 400, body: { error: { code: "bad_request", message: "unknown source" } } };
+}
+const okOut = out => out && out.status === 200 && out.body && out.body.payload !== undefined && !out.body.stale && !/^Error:/.test(String(out.body.payload));
+
+// Visitors read the stored copy. The provider is called only when nothing is stored, or the stored copy is older than 1.5 x its
+// lifetime (i.e. the scheduled /api/refresh has not kept it fresh). Every good live answer is written back, permanently.
+async function serve(srv, tool, input) {
+  const now = Date.now(), key = reqKey(srv, tool, input);
+  if (!db.enabled()) return live(srv, tool, input);
+  const id = recId(key);
+  const rec = await db.kvGet(id);
+  const r = rec && rec.value && rec.value.payload !== undefined ? rec.value : null;
+  if (r) {
+    const life = (Number(r.ttl) || 3600) * 1000, age = now - Number(r.at);
+    if (age < life * 1.5) {
+      if (now - Number(r.seenAt || 0) > 3600000) db.kvSet(id, { seenAt: now }, true);        // remember it is still wanted (<= 1 write/hour)
+      return age < life ? { status: 200, ttl: 60, body: { payload: r.payload } } : { status: 200, ttl: 60, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };
+    }
+  }
+  const out = await live(srv, tool, input);
+  if (okOut(out)) {
+    await db.ensure();
+    await db.kvSet(id, { srv, tool, input, payload: out.body.payload, at: now, seenAt: now, ttl: out.ttl || 3600, fails: 0, lastErr: "" }, false);
+    return out;
+  }
+  if (r) {
+    db.kvSet(id, { fails: (Number(r.fails) || 0) + 1, lastErr: String(out.body && (out.body.error && out.body.error.message || out.body.payload) || "").slice(0, 160), seenAt: now }, true);
+    return { status: 200, ttl: 120, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };    // old number, clearly marked, beats an empty card
+  }
+  return out;
+}
+
 module.exports = async (req, res) => {
   try {
     const srv = String(req.query.srv || ""), tool = String(req.query.tool || "");
     let input = {}; try { input = JSON.parse(req.query.input || "{}"); } catch (e) { return send(res, 400, { error: { code: "bad_request", message: "bad input" } }); }
     if (!input || typeof input !== "object") input = {};
-    let out;
-    const key = srv + "|" + tool + "|" + JSON.stringify(input);
-    if (srv === "FMP") out = await cached(key, () => withKeys("FMP", k => fmp(input, k)));
-    else if (srv === "Twelve Data") out = await cached(key, () => withKeys("TWELVEDATA", k => td(tool, input, k)));
-    else out = { status: 400, body: { error: { code: "bad_request", message: "unknown source" } } };
+    const out = await serve(srv, tool, input);
     send(res, out.status, out.body, out.ttl);
   } catch (e) {
     send(res, 502, { error: { code: "upstream_error", message: String(e && e.message || e).slice(0, 160) } });
   }
 };
+module.exports.live = live; module.exports.okOut = okOut; module.exports.recId = recId;

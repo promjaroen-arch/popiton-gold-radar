@@ -5,6 +5,7 @@
 const { send, getText } = require("../lib/send");
 const { withKeys } = require("../lib/keys");
 const db = require("../lib/db");
+const tool = require("./tool");
 
 const MIN_GAP = 10 * 60 * 1000, POST_MS = 15 * 60 * 1000, SETTLE_MS = 20 * 60 * 1000;
 
@@ -35,11 +36,40 @@ function fillFor(h, bars, now) {                 // -> patch with only the field
   return patch;
 }
 
+// ---- checker: how healthy is the stored feed? ----
+const WANTED_MS = 7 * 86400000;                       // stop refreshing things nobody has asked for in a week
+function review(rows, now) {
+  const items = rows.map(r => { const v = r.value || {}, life = (Number(v.ttl) || 3600) * 1000, age = now - Number(v.at || 0);
+    return { id: r.key, name: (v.srv || "?") + " " + (v.tool || "") + " " + JSON.stringify(v.input || {}).slice(0, 60), age, life, ratio: age / life, fails: Number(v.fails) || 0, err: v.lastErr || "", wanted: now - Number(v.seenAt || v.at || 0) < WANTED_MS, v }; });
+  return items;
+}
+function summary(items) {
+  const s = { total: items.length, fresh: 0, aging: 0, stale: 0, failing: 0, oldestMin: 0 };
+  items.forEach(i => { if (i.ratio < 1) s.fresh++; else if (i.ratio < 1.5) s.aging++; else s.stale++; if (i.fails) s.failing++; s.oldestMin = Math.max(s.oldestMin, Math.round(i.age / 60000)); });
+  return s;
+}
+// ---- filler: re-fetch what is due, most overdue first, within a small per-run budget (protects the daily quota) ----
+async function fillFeed(items, now, budget) {
+  const due = items.filter(i => i.wanted && i.ratio >= 0.85 && !(i.fails >= 3 && now - Number(i.v.at) < 30 * 60000 && i.ratio < 3))
+    .sort((a, b) => b.ratio - a.ratio).slice(0, budget);
+  const out = { tried: due.length, ok: 0, failed: [] };
+  for (let k = 0; k < due.length; k += 4) await Promise.all(due.slice(k, k + 4).map(async i => {
+    const v = i.v, o = await tool.live(v.srv, v.tool, v.input);
+    if (tool.okOut(o)) { out.ok++; await db.kvSet(i.id, { payload: o.body.payload, at: Date.now(), ttl: o.ttl || v.ttl || 3600, fails: 0, lastErr: "" }, true); }
+    else { const m = String(o.body && (o.body.error && o.body.error.message || o.body.payload) || "").slice(0, 120); out.failed.push(i.name.slice(0, 40) + ": " + m); await db.kvSet(i.id, { fails: i.fails + 1, lastErr: m }, true); }
+  }));
+  return out;
+}
+
 module.exports = async (req, res) => {
   if (!db.enabled()) return send(res, 503, { error: "storage not configured" });
   try {
     await db.ensure();
     const now = Date.now();
+    if (req.query && req.query.status) {                 // read-only health report, no provider calls
+      const items = review((await db.kvList("tool/")) || [], now), meta = await db.kvGet("meta/refresh");
+      return send(res, 200, { feed: summary(items), last: meta && meta.value, items: items.map(i => ({ n: i.name, ageMin: Math.round(i.age / 60000), lifeMin: Math.round(i.life / 60000), fails: i.fails, err: i.err })) }, 0);
+    }
     const last = await db.kvGet("meta/refresh");
     if (last && last.value && now - Number(last.value.at) < MIN_GAP) return send(res, 200, { skipped: "ran recently", last: last.value }, 0);
     const rows = (await db.kvList("history/")) || [];
@@ -63,6 +93,9 @@ module.exports = async (req, res) => {
         }
       }
     }
+    const items = review((await db.kvList("tool/")) || [], now);
+    report.feed = summary(items);
+    report.fill = await fillFeed(items, now, 12);
     await db.kvSet("meta/refresh", report, false);
     return send(res, 200, report, 0);
   } catch (e) { return send(res, 500, { error: "failed" }); }
