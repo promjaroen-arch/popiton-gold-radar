@@ -152,12 +152,16 @@ async function serve(srv, tool, input) {
     const u = await quota.usage(provOf(srv), keysFor(provOf(srv)).length, now);
     if (u.pct >= 0.95) return { status: 200, ttl: 300, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };
   }
-  const out = await live(srv, tool, input);
-  if (okOut(out)) {
-    await db.ensure();
-    await db.kvSet(id, { srv, tool, input, payload: out.body.payload, at: now, seenAt: now, ttl: out.ttl || 3600, fails: 0, lastErr: "" }, false);
-    return out;
-  }
+  // a stored copy exists but is too old: answer with it right away unless the provider replies within 2.5 s (never make a visitor wait on a slow provider)
+  const pending = (async () => {
+    const o = await live(srv, tool, input);
+    if (okOut(o)) { await db.ensure(); await db.kvSet(id, { srv, tool, input, payload: o.body.payload, at: Date.now(), seenAt: Date.now(), ttl: o.ttl || 3600, fails: 0, lastErr: "" }, false); }
+    return o;
+  })();
+  pending.catch(() => {});
+  const out = r ? await Promise.race([pending, new Promise(res => setTimeout(() => res(null), 2500))]) : await pending;
+  if (out && okOut(out)) return out;
+  if (!out && r) return { status: 200, ttl: 60, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };
   if (r) {
     db.kvSet(id, { fails: (Number(r.fails) || 0) + 1, lastErr: String(out.body && (out.body.error && out.body.error.message || out.body.payload) || "").slice(0, 160), seenAt: now }, true);
     return { status: 200, ttl: 120, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };    // old number, clearly marked, beats an empty card
@@ -177,4 +181,4 @@ module.exports = async (req, res) => {
     send(res, 502, { error: { code: "upstream_error", message: String(e && e.message || e).slice(0, 160) } });
   }
 };
-module.exports.live = live; module.exports.allowed = allowed; module.exports.okOut = okOut; module.exports.recId = recId;
+module.exports.live = live; module.exports.marketClosed = marketClosed; module.exports.allowed = allowed; module.exports.okOut = okOut; module.exports.recId = recId;

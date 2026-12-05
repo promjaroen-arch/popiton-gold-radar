@@ -2391,6 +2391,10 @@ body{background:transparent!important}
     return {k:"bear", t:"กดราคาทองคำชัดเจน", s:"ปัจจัยหลักเอียงไปทางกดดันราคาทองอย่างมีนัยสำคัญ"};
   }
 
+  var BACKEND_HEALTH = null;
+  function loadHealth(){
+    fetch("/api/refresh?status=1").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && d.feed){ BACKEND_HEALTH = d; try { render(); } catch(e){} } })["catch"](function(){});
+  }
   function buildAlerts(sig){
     var a = [], c = sig.ctx;
     if (c.goldPct !== null && c.usdPct !== null && c.goldPct > 0.15 && c.usdPct > 0.10){
@@ -2407,6 +2411,17 @@ body{background:transparent!important}
     }
     if (sig.conf !== null && sig.conf < 50 && sig.score !== null && Math.abs(sig.score) > 5){
       a.push({k:"warn", ic:"≠", h:"สัญญาณขัดแย้งกันเอง", b:"ความสอดคล้องต่ำกว่า 50% แปลว่าตลาดต่าง ๆ ไม่ได้ชี้ไปทางเดียวกัน — ควรลด Size หรือรอ ไม่ใช่เดา"});
+    }
+    var bh = BACKEND_HEALTH;                      // server-side feed health (api/refresh?status=1)
+    if (bh && bh.feed){
+      var bad = bh.feed.stale > 0 || bh.feed.failing > 0, lastAt = bh.last && bh.last.at ? Number(bh.last.at) : 0, idle = lastAt && Date.now() - lastAt > 3 * 3600000,
+          hot = ["FMP","TWELVEDATA"].filter(function(k){ return bh.quota && bh.quota[k] && bh.quota[k].pct >= 0.8; });
+      if (bad || idle || hot.length){
+        a.push({k:"warn", ic:"🛰", h:"ระบบเก็บข้อมูลหลังบ้านมีข้อสังเกต",
+          b:[bad ? ("ค่าเก่าเกินกำหนด " + bh.feed.stale + " รายการ · ดึงล้มเหลว " + bh.feed.failing + " รายการ (ตัวเลขบางตัวอาจเป็นค่าที่เก็บไว้ก่อนหน้า)") : "",
+             idle ? "ตัวเติมอัตโนมัติไม่ได้รันมา " + Math.round((Date.now() - lastAt) / 3600000) + " ชม." : "",
+             hot.length ? "โควตา " + hot.map(function(k){ return (k === "FMP" ? "FMP" : "Twelve Data") + " ใช้ไปแล้ว " + Math.round(bh.quota[k].pct * 100) + "%"; }).join(", ") + " ระบบจึงรีเฟรชเฉพาะค่าสำคัญ" : ""].filter(Boolean).join(" · ")});
+      }
     }
     var nev = nearestEvent();
     if (nev && nev.left > 0 && nev.left < 3600000){
@@ -5174,6 +5189,7 @@ body{background:transparent!important}
     }).catch(function(){});
   }
   loadOfficial(); setInterval(loadOfficial, 10 * 60000);
+  setTimeout(loadHealth, 4000); setInterval(loadHealth, 10 * 60000);
 
   function renderGeo(){
     var root = $("geo-root");

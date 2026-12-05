@@ -52,13 +52,18 @@ function summary(items) {
 }
 // ---- filler: re-fetch what is due, most overdue first, within a small per-run budget (protects the daily quota) ----
 // when a provider's day is mostly spent only the essentials are refreshed (gold, dollar, yields, VIX); at 95% nothing is
+// quotes do not move while the market is shut: once a value fetched after the close is stored, leave it alone until reopening
+function closedSince(now) { let t = now; for (let k = 0; k < 400 && tool.marketClosed(t); k++) t -= 600000; return t + 600000; }
+const isQuote = v => v.tool === "get_quote" || /quote$/.test(String((v.input || {}).endpoint || ""));
 const ESSENTIAL = i => /XAU\/USD|UUP|treasury-rates|\^VIX|"GCUSD"/.test(i.name);
 const provOf = i => i.v.srv === "FMP" ? "FMP" : "TWELVEDATA";
 async function fillFeed(allItems, now, budget) {
   const use = {};
   for (const p of ["FMP", "TWELVEDATA"]) use[p] = await quota.usage(p, keysFor(p).length, now);
-  const skipped = [];
-  const items = allItems.filter(i => { const u = use[provOf(i)]; const ok = u.pct < 0.8 || (u.pct < 0.95 && ESSENTIAL(i)); if (!ok) skipped.push(i.name.slice(0, 30)); return ok; });
+  const skipped = [], closed = tool.marketClosed(now), since = closed ? closedSince(now) : 0;
+  const items = allItems.filter(i => {
+    if (closed && isQuote(i.v) && Number(i.v.at) >= since) return false;     // already has its post-close value
+ const u = use[provOf(i)]; const ok = u.pct < 0.8 || (u.pct < 0.95 && ESSENTIAL(i)); if (!ok) skipped.push(i.name.slice(0, 30)); return ok; });
   const due = items.filter(i => i.wanted && i.ratio >= 0.85 && !(i.fails >= 3 && now - Number(i.v.at) < 30 * 60000 && i.ratio < 3))
     .sort((a, b) => b.ratio - a.ratio).slice(0, budget);
   const out = { tried: due.length, ok: 0, failed: [], quota: { FMP: Math.round(use.FMP.pct * 100) + "%", TD: Math.round(use.TWELVEDATA.pct * 100) + "%" }, heldBack: skipped.length };
