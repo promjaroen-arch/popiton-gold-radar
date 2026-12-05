@@ -77,10 +77,10 @@
       ["gdelt", "/api/snap?name=gdelt"], ["releases", "/data/releases.json"]
     ];
     return Promise.all(jobs.map(function (j) {
-      return getJSON(j[1]).then(function (d) { snaps[j[0]] = d; }, function () {
+      return getJSON(j[1]).then(function (d) { snaps[j[0]] = d; emitSnaps(); }, function () {
         // live call failed or timed out: show the bundled copy (its own fetchedAt tells how old it is) rather than nothing
         if (j[1].indexOf("/api/snap") !== 0) return;
-        return getJSON("/data/" + j[0] + ".json").then(function (d) { if (!snaps[j[0]]) snaps[j[0]] = d; }, function () {});
+        return getJSON("/data/" + j[0] + ".json").then(function (d) { if (!snaps[j[0]]) { snaps[j[0]] = d; emitSnaps(); } }, function () {});
       });
     })).then(emitSnaps);
   }
