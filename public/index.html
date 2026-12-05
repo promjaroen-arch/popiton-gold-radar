@@ -1004,7 +1004,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <p>คะแนน −2 (กดราคาทองคำแรง) ถึง +2 (หนุนราคาทองคำแรง) · ถ่วงน้ำหนักตามอิทธิพลจริงต่อราคาทอง</p>
     </div>
     <div class="factors" id="factors"></div>
-    <p class="note">น้ำหนักรวม 100 เมื่อข้อมูลครบ หากแหล่งใดดึงไม่ได้ ระบบจะตัดออกจากการคำนวณและปรับฐานน้ำหนักใหม่โดยอัตโนมัติ</p>
+    <p class="note">น้ำหนักรวม 100 เมื่อข้อมูลครบ หากแหล่งใดดึงไม่ได้ ระบบจะตัดออกจากการคำนวณและปรับฐานน้ำหนักใหม่โดยอัตโนมัติ · น้ำหนักปรับจากการทดสอบย้อนหลังราว 5 ปี (2021–2026): คะแนนอธิบายการเคลื่อนไหวของทองในวันเดียวกันได้พอสมควร แต่ยังไม่พิสูจน์ว่าทำนายล่วงหน้าได้ — ปัจจัย VIX/หุ้น/น้ำมันที่ในทฤษฎีควรหนุนทอง ในข้อมูลจริงช่วงนี้ทองกลับเคลื่อนไปทางเดียวกับหุ้น จึงลดน้ำหนักลง</p>
   </section>
 
   </div><div class="panel" id="p-events" role="tabpanel" aria-labelledby="tab-events" hidden>
@@ -1907,7 +1907,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 1: Real Yield (weight 25) ---
     F.push({
-      key:"ry", w:25, name:"Real Yield (10 ปี)",
+      key:"ry", w:28, name:"Real Yield (10 ปี)",
       sub:"ต้นทุนค่าเสียโอกาสของการถือทอง — ตัวแปรที่สัมพันธ์กับทองแรงที่สุด",
       val: ryNow === null ? null : fmt(ryNow,2) + "%",
       valSub: ryChg === null ? (ryDate ? "ณ " + ryDate : "") : sign(ryChg,2," pp เทียบ 5 วันทำการ"),
@@ -1945,7 +1945,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       var bb = rys[Math.min(5, rys.length-1)]; if (bb) beChg = rys[0].be - bb.be;
     }
     F.push({
-      key:"be", w:7, name:"เงินเฟ้อคาดการณ์ 10 ปี (Breakeven)",
+      key:"be", w:4, name:"เงินเฟ้อคาดการณ์ 10 ปี (Breakeven)",
       sub:"ตลาดคาดเงินเฟ้อเท่าไร — แยกจาก Real Yield เพื่อไม่ให้นับดอกเบี้ยซ้ำ",
       val: beVal === null ? null : fmt(beVal,2) + "%",
       valSub: beChg === null ? (beDate ? "ณ " + beDate : "") : sign(beChg,2," pp เทียบ 5 วันทำการ"),
@@ -1963,7 +1963,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       y2Chg = y2Now - y2s[y2s.length-6][1];
     }
     F.push({
-      key:"y2", w:10, name:"US2Y — ตลาดคาดการณ์ดอกเบี้ย Fed",
+      key:"y2", w:12, name:"US2Y — ตลาดคาดการณ์ดอกเบี้ย Fed",
       sub:"ผลตอบแทนพันธบัตร 2 ปี สะท้อนความคาดหวังดอกเบี้ยล่วงหน้า (FRED DGS2)",
       val: y2Now === null ? null : fmt(y2Now,2) + "%",
       valSub: y2Chg === null ? (y2Date ? "ณ " + y2Date : "") : sign(y2Chg,2," pp เทียบ 5 วันทำการ"),
@@ -1984,7 +1984,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       usdRead += " · ตะกร้า FX ยืนยัน " + sign(fxPct,2,"%");
     }
     F.push({
-      key:"usd", w:20,
+      key:"usd", w:28,
       name: usdSrc === "uup" ? "ดัชนีดอลลาร์ (UUP ติดตาม DXY)" : "ดอลลาร์สหรัฐฯ (ตะกร้า FX)",
       sub: usdSrc === "uup"
         ? "กองทุน ETF ที่ติดตามตะกร้า DXY โดยตรง — ใช้เมื่อตลาดสหรัฐฯ เปิด"
@@ -2000,7 +2000,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 5: VIX (weight 14) ---
     F.push({
-      key:"vix", w:8, name:"VIX — ดัชนีความกลัว",
+      key:"vix", w:4, name:"VIX — ดัชนีความกลัว",
       sub:"ยิ่งสูง = ตลาดยิ่งกลัว = แรงซื้อสินทรัพย์ปลอดภัย",
       val: vixLvl === null ? null : fmt(vixLvl,2),
       valSub: vixPct === null ? "" : sign(vixPct,2,"% วันนี้"),
@@ -2014,7 +2014,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 6: S&P 500 (weight 13) ---
     F.push({
-      key:"spx", w:8, name:"S&P 500",
+      key:"spx", w:4, name:"S&P 500",
       sub:"ตัวแทนภาพรวม Risk On / Risk Off ของตลาดหุ้นสหรัฐฯ",
       val: S.spx ? fmt(num(S.spx.price),2) : null,
       valSub: spxPct === null ? "" : sign(spxPct,2,"% วันนี้"),
@@ -2027,7 +2027,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 
     // --- factor 7: NASDAQ (weight 9) ---
     F.push({
-      key:"ndx", w:4, name:"NASDAQ Composite",
+      key:"ndx", w:2, name:"NASDAQ Composite",
       sub:"หุ้นเทคโนโลยี — วัดความกล้าเสี่ยงที่ปลายสุดของตลาด",
       val: S.ndx ? fmt(num(S.ndx.price),2) : null,
       valSub: ndxPct === null ? "" : sign(ndxPct,2,"% วันนี้"),
@@ -2047,7 +2047,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       else { trendScore = -1; trendRead = "ราคาอยู่ใต้ MA50 โมเมนตัมระยะกลางเป็นลบ"; }
     }
     F.push({
-      key:"trend", w:8, name:"โมเมนตัมราคาทอง",
+      key:"trend", w:11, name:"โมเมนตัมราคาทอง",
       sub:"ตำแหน่งราคาเทียบค่าเฉลี่ย 50 และ 200 วัน",
       val: ma50 === null ? null : "MA50 " + fmt(ma50,0),
       valSub: ma200 === null ? "" : "MA200 " + fmt(ma200,0),
@@ -2060,7 +2060,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     var oilPct = S.oil ? num(S.oil.changePercentage) : null;
     var oilMA50 = S.oil ? num(S.oil.priceAvg50) : null;
     F.push({
-      key:"oil", w:7, name:"น้ำมันดิบเบรนต์",
+      key:"oil", w:4, name:"น้ำมันดิบเบรนต์",
       sub:"ส่งผลสองทาง — ดันเงินเฟ้อ (หนุนราคาทองคำ) แต่ก็เร่ง Fed ให้ตึงตัว (กดราคาทองคำ)",
       val: oilPx === null ? null : "$" + fmt(oilPx,2),
       valSub: oilPct === null ? "" : sign(oilPct,2,"% วันนี้") + (oilMA50===null?"":" · MA50 " + fmt(oilMA50,0)),
@@ -3957,7 +3957,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     }).sort();
     if (dates.length < 20) return {ok:false, n:dates.length};
 
-    var W = {ry:25, be:7, usd:20, vix:8, spx:8, ndx:4, oil:7};
+    var W = {ry:28, be:4, usd:28, vix:4, spx:4, ndx:2, oil:4};
     var rows = [];
     for (var i = 5; i < dates.length - 1; i++){
       var d = dates[i], p = dates[i-1], b5 = dates[i-5], nx = dates[i+1];
