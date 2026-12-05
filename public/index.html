@@ -1156,6 +1156,15 @@ body{background:transparent!important}
         <div id="tv-ta" class="tv-slot"></div>
         <p class="note">ข้อมูลและวิดเจ็ตโดย <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> (OANDA:XAUUSD) · ใช้ประกอบการตัดสินใจ ไม่ใช่คำแนะนำลงทุน · ไม่ถูกรวมในคะแนน Macro ด้านบน</p>
       </div>
+      <div class="card tvbox" id="mq-card">
+        <div class="card-hd"><h2>ตารางเทียบสินทรัพย์</h2><span class="eyebrow">ทอง · ดอลลาร์ · น้ำมัน · หุ้น</span></div>
+        <div id="tv-mq" class="tv-slot"></div>
+      </div>
+      <div class="card tvbox" id="ec-card">
+        <div class="card-hd"><h2>ปฏิทินเศรษฐกิจสหรัฐฯ</h2><span class="eyebrow">TradingView</span></div>
+        <div id="tv-ec" class="tv-slot"></div>
+        <p class="note">ข้อมูลโดย <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a> · ปฏิทินนี้เป็นส่วนเสริม ตัวนับถอยหลังและการวิเคราะห์ก่อน–หลังประกาศอยู่ที่แท็บ “เรดาร์ข่าว”</p>
+      </div>
       </div>
 
     </div>
@@ -1728,13 +1737,13 @@ body{background:transparent!important}
   }
 
   // ---------- TradingView technical-analysis gauge (loaded when its card nears the screen) ----------
-  function tvLoad(){
-    var host = $("tv-ta"); if (!host || host.getAttribute("data-on")) return; host.setAttribute("data-on", "1");
+  function tvLoad(hostId, file, cfg){
+    var host = $(hostId); if (!host || host.getAttribute("data-on")) return; host.setAttribute("data-on", "1");
     var wrap = document.createElement("div"); wrap.className = "tradingview-widget-container";
     var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; wrap.appendChild(inner);
     var sc = document.createElement("script"); sc.async = true;
-    sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
-    sc.text = JSON.stringify({interval:"1h", width:"100%", height:380, isTransparent:true, symbol:"OANDA:XAUUSD", showIntervalTabs:true, displayMode:"single", locale:"th_TH", colorTheme:"light"});
+    sc.src = "https://s3.tradingview.com/external-embedding/" + file;
+    sc.text = JSON.stringify(cfg);
     wrap.appendChild(sc); host.appendChild(wrap);
     setTimeout(function(){
       if (!host.querySelector("iframe")){
@@ -1745,11 +1754,24 @@ body{background:transparent!important}
     }, 9000);
   }
   function tvInit(){
-    var card = $("ta-card"); if (!card) return;
-    if ("IntersectionObserver" in window){
-      var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); tvLoad(); } }, {rootMargin:"300px"});
-      io.observe(card);
-    } else tvLoad();
+    var base = {width:"100%", isTransparent:true, colorTheme:"light", locale:"th_TH"};
+    function cfg(x){ var o = {}; for (var k in base) o[k] = base[k]; for (var j in x) o[j] = x[j]; return o; }
+    var W = [
+      ["ta-card","tv-ta","embed-widget-technical-analysis.js", cfg({interval:"1h", height:380, symbol:"OANDA:XAUUSD", showIntervalTabs:true, displayMode:"single"})],
+      ["mq-card","tv-mq","embed-widget-market-quotes.js", cfg({height:430, showSymbolLogo:true, symbolsGroups:[
+        {name:"โลหะ", symbols:[{name:"OANDA:XAUUSD", displayName:"ทอง XAU/USD"},{name:"OANDA:XAGUSD", displayName:"เงิน XAG/USD"}]},
+        {name:"ดอลลาร์และค่าเงิน", symbols:[{name:"TVC:DXY", displayName:"ดัชนีดอลลาร์"},{name:"FX:EURUSD", displayName:"EUR/USD"},{name:"FX:USDJPY", displayName:"USD/JPY"}]},
+        {name:"น้ำมันและหุ้น", symbols:[{name:"TVC:UKOIL", displayName:"น้ำมันเบรนต์"},{name:"FOREXCOM:SPXUSD", displayName:"S&P 500"},{name:"NASDAQ:NDX", displayName:"NASDAQ 100"}]}]})],
+      ["ec-card","tv-ec","embed-widget-events.js", cfg({height:430, importanceFilter:"-1,0,1", countryFilter:"us"})]
+    ];
+    W.forEach(function(w){
+      var card = $(w[0]); if (!card) return;
+      var go = function(){ tvLoad(w[1], w[2], w[3]); };
+      if ("IntersectionObserver" in window){
+        var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); go(); } }, {rootMargin:"300px"});
+        io.observe(card);
+      } else go();
+    });
   }
   function initTabs(){
     try { tvInit(); } catch(e){}
