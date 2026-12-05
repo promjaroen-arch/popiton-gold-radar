@@ -89,6 +89,37 @@ async function cached(key, fn) {
 }
 
 const crypto = require("crypto");
+const quota = require("../lib/quota");
+const { keysFor } = require("../lib/keys");
+
+// ---- only the requests the dashboard really makes are accepted: no way to burn the quota or fill the database with made-up queries ----
+const FMP_Q = { "index-quote": ["^VIX", "^GSPC", "^IXIC"], "commodities-quote": ["GCUSD", "BZUSD"] };
+const FMP_H = { "commodities-historical-price-eod-light": ["GCUSD", "BZUSD"], "index-historical-price-eod-light": ["^VIX", "^GSPC", "^IXIC"] };
+const FMP_NAMES = ["inflationRate", "federalFunds", "totalNonfarmPayroll", "unemploymentRate", "CPI", "initialClaims"];
+const TD_QUOTES = ["XAU/USD", "EUR/USD", "USD/JPY", "UUP", "USD/THB"];
+const sameKeys = (o, ks) => { const a = Object.keys(o).sort().join(), b = ks.slice().sort().join(); return a === b; };
+function allowed(srv, tool, input) {
+  const ep = input.endpoint, day = v => DAY.test(String(v || "")) ? Date.parse(v + "T00:00:00Z") : NaN, now = Date.now();
+  if (srv === "FMP") {
+    if (!["indexes", "commodity", "economics"].includes(tool)) return false;
+    if (ep === "treasury-rates") return sameKeys(input, ["endpoint"]);
+    if (ep === "economics-indicators") return sameKeys(input, ["endpoint", "name"]) && FMP_NAMES.includes(input.name);
+    if (FMP_Q[ep]) return sameKeys(input, ["endpoint", "symbol"]) && FMP_Q[ep].includes(input.symbol);
+    if (FMP_H[ep]) {
+      if (!sameKeys(input, ["endpoint", "symbol", "from_date", "to_date"]) || !FMP_H[ep].includes(input.symbol)) return false;
+      const f = day(input.from_date), t = day(input.to_date);
+      return isFinite(f) && isFinite(t) && t - now < 3 * 86400000 && now - t < 3 * 86400000 && t > f && t - f <= 200 * 86400000;
+    }
+    return false;
+  }
+  if (srv === "Twelve Data") {
+    if (tool === "get_quote") return sameKeys(input, ["symbol"]) && TD_QUOTES.includes(input.symbol);
+    if (tool === "get_time_series") return sameKeys(input, ["symbol", "interval", "outputsize"]) && input.symbol === "EUR/USD" && input.interval === "1day" && Number(input.outputsize) >= 1 && Number(input.outputsize) <= 500;
+    return false;
+  }
+  return false;
+}
+const provOf = srv => srv === "FMP" ? "FMP" : "TWELVEDATA";
 const db = require("../lib/db");
 const reqKey = (srv, tool, input) => srv + "|" + tool + "|" + JSON.stringify(input);
 const recId = key => "tool/" + crypto.createHash("sha1").update(key).digest("hex").slice(0, 20);
@@ -117,6 +148,10 @@ async function serve(srv, tool, input) {
       return age < life ? { status: 200, ttl: 60, body: { payload: r.payload } } : { status: 200, ttl: 60, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };
     }
   }
+  if (r) {                                                   // nearly out of quota: keep what we have instead of spending the rest on a visitor
+    const u = await quota.usage(provOf(srv), keysFor(provOf(srv)).length, now);
+    if (u.pct >= 0.95) return { status: 200, ttl: 300, body: { payload: r.payload, stale: true, storedAt: Number(r.at) } };
+  }
   const out = await live(srv, tool, input);
   if (okOut(out)) {
     await db.ensure();
@@ -135,10 +170,11 @@ module.exports = async (req, res) => {
     const srv = String(req.query.srv || ""), tool = String(req.query.tool || "");
     let input = {}; try { input = JSON.parse(req.query.input || "{}"); } catch (e) { return send(res, 400, { error: { code: "bad_request", message: "bad input" } }); }
     if (!input || typeof input !== "object") input = {};
+    if (!allowed(srv, tool, input)) return send(res, 400, { error: { code: "bad_request", message: "request not allowed" } });
     const out = await serve(srv, tool, input);
     send(res, out.status, out.body, out.ttl);
   } catch (e) {
     send(res, 502, { error: { code: "upstream_error", message: String(e && e.message || e).slice(0, 160) } });
   }
 };
-module.exports.live = live; module.exports.okOut = okOut; module.exports.recId = recId;
+module.exports.live = live; module.exports.allowed = allowed; module.exports.okOut = okOut; module.exports.recId = recId;

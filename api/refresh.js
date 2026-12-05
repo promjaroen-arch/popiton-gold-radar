@@ -6,6 +6,8 @@ const { send, getText } = require("../lib/send");
 const { withKeys } = require("../lib/keys");
 const db = require("../lib/db");
 const tool = require("./tool");
+const quota = require("../lib/quota");
+const { keysFor } = require("../lib/keys");
 
 const MIN_GAP = 10 * 60 * 1000, POST_MS = 15 * 60 * 1000, SETTLE_MS = 20 * 60 * 1000;
 
@@ -49,10 +51,17 @@ function summary(items) {
   return s;
 }
 // ---- filler: re-fetch what is due, most overdue first, within a small per-run budget (protects the daily quota) ----
-async function fillFeed(items, now, budget) {
+// when a provider's day is mostly spent only the essentials are refreshed (gold, dollar, yields, VIX); at 95% nothing is
+const ESSENTIAL = i => /XAU\/USD|UUP|treasury-rates|\^VIX|"GCUSD"/.test(i.name);
+const provOf = i => i.v.srv === "FMP" ? "FMP" : "TWELVEDATA";
+async function fillFeed(allItems, now, budget) {
+  const use = {};
+  for (const p of ["FMP", "TWELVEDATA"]) use[p] = await quota.usage(p, keysFor(p).length, now);
+  const skipped = [];
+  const items = allItems.filter(i => { const u = use[provOf(i)]; const ok = u.pct < 0.8 || (u.pct < 0.95 && ESSENTIAL(i)); if (!ok) skipped.push(i.name.slice(0, 30)); return ok; });
   const due = items.filter(i => i.wanted && i.ratio >= 0.85 && !(i.fails >= 3 && now - Number(i.v.at) < 30 * 60000 && i.ratio < 3))
     .sort((a, b) => b.ratio - a.ratio).slice(0, budget);
-  const out = { tried: due.length, ok: 0, failed: [] };
+  const out = { tried: due.length, ok: 0, failed: [], quota: { FMP: Math.round(use.FMP.pct * 100) + "%", TD: Math.round(use.TWELVEDATA.pct * 100) + "%" }, heldBack: skipped.length };
   for (let k = 0; k < due.length; k += 4) await Promise.all(due.slice(k, k + 4).map(async i => {
     const v = i.v, o = await tool.live(v.srv, v.tool, v.input);
     if (tool.okOut(o)) { out.ok++; await db.kvSet(i.id, { payload: o.body.payload, at: Date.now(), ttl: o.ttl || v.ttl || 3600, fails: 0, lastErr: "" }, true); }
@@ -68,8 +77,11 @@ module.exports = async (req, res) => {
     const now = Date.now();
     if (req.query && req.query.status) {                 // read-only health report, no provider calls
       const items = review((await db.kvList("tool/")) || [], now), meta = await db.kvGet("meta/refresh");
-      return send(res, 200, { feed: summary(items), last: meta && meta.value, items: items.map(i => ({ n: i.name, ageMin: Math.round(i.age / 60000), lifeMin: Math.round(i.life / 60000), fails: i.fails, err: i.err })) }, 0);
+      const q = {}; for (const p of ["FMP", "TWELVEDATA"]) q[p] = await quota.usage(p, keysFor(p).length, now);
+      return send(res, 200, { feed: summary(items), quota: q, last: meta && meta.value, items: items.map(i => ({ n: i.name, ageMin: Math.round(i.age / 60000), lifeMin: Math.round(i.life / 60000), fails: i.fails, err: i.err })) }, 0);
     }
+    const need = process.env.REFRESH_TOKEN;                // when set, only the scheduler (which knows it) may trigger a run
+    if (need && req.headers["x-refresh-token"] !== need) return send(res, 401, { error: "unauthorized" }, 0);
     const last = await db.kvGet("meta/refresh");
     if (last && last.value && now - Number(last.value.at) < MIN_GAP) return send(res, 200, { skipped: "ran recently", last: last.value }, 0);
     const rows = (await db.kvList("history/")) || [];
