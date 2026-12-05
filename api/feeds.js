@@ -14,6 +14,15 @@ const SOURCES = [
   { id: "wgc", name: "World Gold Council", urls: ["https://www.gold.org/goldhub/rss", "https://www.gold.org/rss.xml", "https://www.gold.org/news-and-events/rss"] }
 ];
 
+// keep only items that can move gold; each source's feed also carries speeches, explainers and corporate pages
+const KEEP = {
+  fed: () => true,                                                    // monetary-policy releases only (feed is already filtered)
+  bea: t => /GDP|personal income|outlays|PCE|trade in goods|price/i.test(t),
+  bls: t => /consumer price|employment situation|producer price|unemployment|jobs|inflation|CPI/i.test(t),
+  eia: t => /crude|oil|petroleum|gasoline|opec|chokepoint|refiner|price/i.test(t),
+  ecb: (t, l) => /\/press\/pr\//.test(l) || /interest rate|monetary policy|inflation/i.test(t),
+  wgc: (t, l) => /central bank|demand trends|gold demand|etf|investment|price|outlook|reserves/i.test(t + " " + l)
+};
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function clean(s) {
   return String(s || "")
@@ -56,8 +65,8 @@ module.exports = async (req, res) => {
         if (!r.ok) { tried.push(`${new URL(url).pathname} HTTP ${r.status}`); continue; }
         const list = parse(r.text);
         if (!list.length) { tried.push(`${new URL(url).pathname} no items`); continue; }
-        list.sort((a, b) => b.ts - a.ts).slice(0, 8).forEach(i => items.push({ src: s.id, srcName: s.name, ...i }));
-        sources.push({ id: s.id, name: s.name, ok: true, n: Math.min(list.length, 8), url });
+        list.filter(i => (KEEP[s.id] || (() => true))(i.title, i.link)).sort((a, b) => b.ts - a.ts).slice(0, 8).forEach(i => items.push({ src: s.id, srcName: s.name, ...i }));
+        sources.push({ id: s.id, name: s.name, ok: true, n: items.filter(i => i.src === s.id).length, url });
         return;
       } catch (e) { tried.push(`${new URL(url).pathname} ${String(e && e.name || e).slice(0, 30)}`); }
     }

@@ -739,6 +739,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 .rel-filter button{font:600 12px var(--font-body);color:var(--fg-dim);background:var(--surface-2);border:1px solid var(--line-soft);
   border-radius:99px;padding:5px 12px;cursor:pointer;min-height:32px}
 .rel-filter button[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.off-row{padding:8px 0;border-bottom:1px solid var(--line-soft)}.off-row a{color:var(--fg);text-decoration:none;font-weight:600;line-height:1.4}.off-row a:hover{color:var(--gold-ink);text-decoration:underline}.off-meta{font-size:12px;color:var(--muted);margin-top:3px}
 .rel-card{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:11px;padding:12px 13px;margin:0 0 10px}
 .rel-card.ok{border-left:3px solid var(--bull)}.rel-card.bad{border-left:3px solid var(--bear)}
 .rel-card.warn{border-left:3px solid var(--warn)}.rel-card.neu{border-left:3px solid var(--neutral)}
@@ -961,6 +962,11 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       <p>ข่าวความขัดแย้งส่งผ่านถึงทองคำทางไหน — ตรวจ 4 ช่องทางก่อนเชื่อพาดหัวข่าว</p>
     </div>
     <div id="geo-root"><p class="note">กำลังโหลด…</p></div>
+    <div class="hist-block" id="official-block" hidden>
+      <h3>ข่าวจากหน่วยงานทางการโดยตรง</h3>
+      <p class="note">ดึงจาก RSS ของ Fed, BEA, BLS, EIA, ECB และ World Gold Council เฉพาะหัวข้อที่เกี่ยวกับดอกเบี้ย เงินเฟ้อ น้ำมัน และทอง — เป็นต้นฉบับ ไม่ผ่านตัวกลาง</p>
+      <div id="official-list"></div>
+    </div>
   </section>
   </div><div class="panel" id="p-history" role="tabpanel" aria-labelledby="tab-history" hidden>
   <!-- ============ HISTORY ============ -->
@@ -4462,6 +4468,27 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     inval.push("ในภาวะวิกฤตรุนแรง ทองอาจขึ้นพร้อมดอลลาร์ หรือ Liquidity Crunch ทำให้ทองลงพร้อมหุ้นได้");
     return {channel:channel, lean:lean, title:title, notes:notes, inval:inval, g:g, oilPct:oilPct};
   }
+
+  // ---- official-source news (api/feeds) ----
+  function loadOfficial(){
+    var box = $("official-block"), list = $("official-list");
+    if (!box || !list || !/^https?:$/.test(location.protocol) || /claude\.(ai|com)$/.test(location.hostname)) return;
+    fetch("/api/feeds").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d || !Array.isArray(d.items) || !d.items.length) return;
+      list.textContent = "";
+      d.items.slice(0, 12).forEach(function(i){
+        if (!/^https?:\/\//.test(i.link)) return;
+        var row = elx("div", "off-row");
+        var a = document.createElement("a");
+        a.href = i.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = i.title;
+        var meta = elx("div", "off-meta", i.srcName + " · " + new Date(i.ts).toLocaleString("th-TH", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) + " น.");
+        row.appendChild(a); row.appendChild(meta); list.appendChild(row);
+      });
+      list.appendChild(elx("div", "off-meta", "ตรวจล่าสุด " + new Date(d.fetchedAt).toLocaleTimeString("th-TH", {hour:"2-digit", minute:"2-digit"}) + " น. (อัปเดตทุก ~10 นาที)"));
+      box.hidden = false;
+    }).catch(function(){});
+  }
+  loadOfficial(); setInterval(loadOfficial, 10 * 60000);
 
   function renderGeo(){
     var root = $("geo-root");
