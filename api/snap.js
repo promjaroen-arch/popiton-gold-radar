@@ -8,7 +8,11 @@ const SERIES = [
   ["DTWEXBGS", "Broad USD Index (trade-weighted)", "index", "daily", 130], ["DCOILWTICO", "WTI Crude", "USD/bbl", "daily", 130],
   ["DCOILBRENTEU", "Brent Crude", "USD/bbl", "daily", 130], ["VIXCLS", "VIX Close", "index", "daily", 130],
   ["CPIAUCSL", "CPI All Items", "index", "monthly", 26], ["PCEPILFE", "Core PCE Price Index", "index", "monthly", 26],
-  ["PPIACO", "PPI All Commodities", "index", "monthly", 26]
+  ["PPIACO", "PPI All Commodities", "index", "monthly", 26],
+  // official first-print values used to fill in "actual" after a release
+  ["ICSA", "Initial Jobless Claims", "persons", "weekly", 26], ["PAYEMS", "Nonfarm Payrolls (level)", "thousands", "monthly", 26],
+  ["UNRATE", "Unemployment Rate", "%", "monthly", 26], ["PPIFIS", "PPI Final Demand", "index", "monthly", 26],
+  ["RSAFS", "Retail Sales", "USD mn", "monthly", 26], ["DFF", "Effective Fed Funds Rate", "%", "daily", 60]
 ];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
