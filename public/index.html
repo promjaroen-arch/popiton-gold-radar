@@ -3078,7 +3078,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
            mv === null ? "" : (mv > 0 ? "up" : mv < 0 ? "down" : ""),
            mv === null ? "" : sign(mv,2,"%"));
       card.appendChild(grid);
-      var ref = (h.forecast == null) ? h.consensus : h.forecast;
+      var ref = (h.consensus != null) ? h.consensus : h.forecast;
       var haImp = (act != null && ref != null && h.scale) ? ((act - ref) / h.scale) * (h.goldSign || -1) : null;
       var haState = "neu", haWhy = "";
       if (haImp === null) haWhy = act == null ? "ยังไม่มีค่าจริง" : "ไม่มีค่าคาดให้เทียบ";
@@ -3097,7 +3097,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
         }
       }
       if (verdict){ var vd = document.createElement("p"); vd.className = "ha-vd"; vd.textContent = verdict; card.appendChild(vd); }
-      card.appendChild(hvCond(haState, haImp, mv, "หลังประกาศ", haWhy));
+      card.appendChild(hvCond(haState, haImp, mv, "หลังประกาศ", haWhy,
+        ref == null ? "" : (h.consensus != null ? "Consensus ของตลาด " : "ค่าที่คุณกรอก ") + fmt(ref, 2) + " " + u));
       list.appendChild(card);
     });
     host.appendChild(list);
@@ -3158,7 +3159,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     return m;
   }
   function hvState(kind){ return kind === "follow" ? "ok" : (kind === "against" ? "bad" : "neu"); }
-  function hvCond(state, imp, mv, mvLabel, why){
+  function hvCond(state, imp, mv, mvLabel, why, ref){
     var t = "";
     if (state === "ok" || state === "bad"){
       t = "เงื่อนไข: ส่วนต่างจากคาด " + fmt(Math.abs(imp), 1) + " หน่วย (ต้อง ≥ 0.3) · ทอง " + sign(mv, 2, "%") + " " + mvLabel
@@ -3166,6 +3167,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     } else {
       t = "เงื่อนไข: " + (why || "ยังไม่เข้าเกณฑ์ตัดสิน") + " · ✓ ต้องมีส่วนต่าง ≥ 0.3 หน่วย และราคาทองขยับตามทิศที่หลักการชี้";
     }
+    if (ref) t += " · เทียบกับ: " + ref;
     return elx("p", "hv-cond", t);
   }
   function relVerdict(r){
@@ -3239,7 +3241,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
       : v.kind === "flat" ? "ราคาแทบไม่ขยับใน 15 นาที (Price in แล้ว)"
       : v.kind === "fade" ? "ตามหลักใน 15 นาทีแรก แต่พลิกกลับภายใน 60 นาที"
       : v.kind === "late" ? "สวนใน 15 นาทีแรก แต่กลับมาตามหลักที่ 60 นาที"
-      : "ข้อมูลไม่พอ (ขาดค่าคาดหรือราคา)"));
+      : "ข้อมูลไม่พอ (ขาดค่าคาดหรือราคา)",
+      r.forecast != null ? "ค่าคาด " + relVal(r, "f") : ""));
     var more = elx("details", "ev-more");
     more.appendChild(elx("summary", "", "ดูตัวเลข: คาด · จริง · ราคาทองหลังประกาศ"));
     var cmp = elx("div", "rel-cmp");
