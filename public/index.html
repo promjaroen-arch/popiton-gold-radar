@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gold Radar">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23cfa33c'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23070a08'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.json">
 <title>Popiton Gold Radar</title>
@@ -89,10 +90,7 @@ h1,h2,h3,h4{font-family:var(--font-display);margin:0;text-wrap:balance;letter-sp
 .brand{display:flex;align-items:center;gap:9px;margin-right:auto}
 .brand-mark{
   width:34px;height:34px;border-radius:9px;flex:none;
-  background:linear-gradient(145deg,#ecca66,#b8861c 60%,#8d6716);
-  color:#120d02;font-family:var(--font-display);font-weight:700;font-size:19px;
-  display:grid;place-items:center;letter-spacing:-.02em;
-  box-shadow:0 2px 10px -4px rgba(207,163,60,.8);
+  box-shadow:0 2px 10px -4px rgba(16,41,31,.55);
 }
 .brand-txt{line-height:1.2}
 .brand-txt b{font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:.06em;display:block;
@@ -153,7 +151,7 @@ button,.tab,.btn,.sndbtn,a{touch-action:manipulation;-webkit-tap-highlight-color
   .hero .card-hd{margin-bottom:6px}
   .hero .card-hd .eyebrow{display:none}
   .price-val{font-size:clamp(30px,8vw,38px)}
-  .price-sub,#spark,.rangebar,#g-note{display:none}
+  .hero .price-sub,#spark,.rangebar,#g-note{display:none}
 }
 @media (max-width:360px){ .rail-live .pill{font-size:11px} .tab{padding:9px 12px} }
 
@@ -855,7 +853,7 @@ a.lnk .ext{opacity:.65;margin-left:3px}
 <div class="rail">
   <div class="wrap rail-in">
     <div class="brand">
-      <div class="brand-mark">P</div>
+      <img class="brand-mark" src="/mark.svg" alt="" width="34" height="34">
       <div class="brand-txt">
         <b>POPITON <i>GOLD RADAR</i></b>
         <span>TTBB Trader · Beyond the Loss</span>
