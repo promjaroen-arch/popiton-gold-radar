@@ -65,8 +65,46 @@
     all[c][id] = JSON.parse(JSON.stringify(cur));
     save(all);
     emit(c);
+    push(c, id, cur, merge ? patch : null);
     return Promise.resolve();
   }
+
+  // ---- shared copy on the server (history, saved consensus, geo settings) ----
+  // The browser copy stays the working copy; the server copy lets it survive a cleared browser and appear on every device.
+  // Every call is best-effort: when /api/store is unavailable the page behaves exactly as before.
+  var SYNC = { history: 1, events: 1, settings: 1 };
+  var TSK = "popiton.gold-radar.ts.v1";
+  function tsLoad() { try { return JSON.parse(localStorage.getItem(TSK)) || {}; } catch (e) { return {}; } }
+  function tsSave(m) { try { localStorage.setItem(TSK, JSON.stringify(m)); } catch (e) {} }
+  var storeOff = false;
+  function push(c, id, full, patch) {
+    if (!SYNC[c] || storeOff || typeof fetch !== "function") return;
+    var t = tsLoad(); t[c + "/" + id] = Date.now(); tsSave(t);
+    try {
+      fetch("/api/store", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: c + "/" + id, data: patch || full, merge: !!patch }) })
+        .then(function (r) { if (r.status === 503 || r.status === 404) storeOff = true; }, function () {});
+    } catch (e) {}
+  }
+  function pullStore() {
+    if (typeof fetch !== "function") return;
+    Object.keys(SYNC).forEach(function (c) {
+      getJSON("/api/store?c=" + c).then(function (d) {
+        if (!d || !d.docs) return;
+        var all = load(), t = tsLoad(), changed = false;
+        all[c] = all[c] || {};
+        Object.keys(d.docs).forEach(function (id) {
+          var rec = d.docs[id], k = c + "/" + id;
+          if (!all[c][id] || (rec.ts || 0) > (t[k] || 0)) { all[c][id] = rec.data; t[k] = rec.ts || Date.now(); changed = true; }
+        });
+        // anything only this browser has goes up, so a device that already collected history shares it
+        Object.keys(all[c]).forEach(function (id) { if (!d.docs[id]) push(c, id, all[c][id], null); });
+        if (changed) { save(all); tsSave(t); emit(c); }
+      }, function () {});
+    });
+  }
+  setTimeout(pullStore, 600);
+  setInterval(pullStore, 5 * 60000);
 
   var snaps = {};                // snapshots collection, filled from the network
   var snapSub = [];

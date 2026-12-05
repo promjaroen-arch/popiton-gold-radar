@@ -9,6 +9,9 @@
     },
     "api/feeds.js": {
       "maxDuration": 30
+    },
+    "api/store.js": {
+      "maxDuration": 15
     }
   },
   "headers": [

@@ -12,8 +12,10 @@ const SERIES = [
   // official first-print values used to fill in "actual" after a release
   ["ICSA", "Initial Jobless Claims", "persons", "weekly", 26], ["PAYEMS", "Nonfarm Payrolls (level)", "thousands", "monthly", 26],
   ["UNRATE", "Unemployment Rate", "%", "monthly", 26], ["PPIFIS", "PPI Final Demand", "index", "monthly", 26],
-  ["RSAFS", "Retail Sales", "USD mn", "monthly", 26], ["DFF", "Effective Fed Funds Rate", "%", "daily", 60]
+  ["RSAFS", "Retail Sales", "USD mn", "monthly", 26], ["DFF", "Effective Fed Funds Rate", "%", "daily", 60],
+  ["A191RL1Q225SBEA", "Real GDP growth (annualized QoQ)", "%", "quarterly", 12]
 ];
+const db = require("../lib/db");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function fred(req, diag) {
@@ -96,6 +98,7 @@ async function seedGdelt(req) {                      // the bundled copy, used o
     return r.ok ? JSON.parse(r.text) : null;
   } catch (e) { return null; }
 }
+async function dbLast() { const r = await db.kvGet("gdelt/last"); return r && r.value && r.value.heads && r.value.heads.length ? r.value : null; }
 async function gdelt(req, diag) {
   diag = diag || {};
   const t0 = Date.now();
@@ -105,6 +108,9 @@ async function gdelt(req, diag) {
   let tone = parseTone(await textOf(base + "&mode=timelinetone&timespan=3d", T1, diag, "tone"));
   let toneAt = Date.now(), headsAt = Date.now();      // when each part was really fetched, so a fallback never looks fresh
   if (tone.length) { LAST.tone = tone; LAST.toneAt = toneAt; } else { tone = LAST.tone || []; toneAt = LAST.toneAt; }
+  // last good copy kept in the database, so a rate-limited call (or a cold instance) still shows real, dated data
+  let saved = null;
+  if (!tone.length && !LAST.tone) { const r = await db.kvGet("gdelt/last"); saved = r && r.value; if (saved && saved.tone && saved.tone.length) { tone = saved.tone; toneAt = saved.toneAt || r.ts; } }
   await sleep(GAP);
   let heads = parseHeads(await textOf(artUrl, T2, diag, "headlines"));
   if (!heads.length && Date.now() - t0 < 25000) { await sleep(GAP); heads = parseHeads(await textOf(artUrl, T2, diag, "headlines retry")); }
@@ -113,10 +119,12 @@ async function gdelt(req, diag) {
   else {
     stale = true;                                    // older headlines beat an empty card; each one still shows its own time
     if (LAST.heads) { heads = LAST.heads; headsAt = LAST.headsAt; }
+    else if (saved && saved.heads && saved.heads.length || (saved = await dbLast())) { heads = saved.heads || []; headsAt = saved.headsAt || 0; }
     else { seed = await seedGdelt(req); heads = (seed && seed.headlines) || []; headsAt = (seed && seed.fetchedAt) || 0; }
   }
   if (!tone.length) { seed = seed || await seedGdelt(req); tone = (seed && seed.tone) || []; toneAt = (seed && seed.fetchedAt) || 0; }
   if (!tone.length && !heads.length) return null;
+  if (!stale && tone.length && heads.length && db.enabled()) await db.kvSet("gdelt/last", { tone, toneAt, heads, headsAt }, false);
   const parts = [];                                  // the document is only as fresh as its oldest part
   if (tone.length) parts.push(toneAt);
   if (heads.length) parts.push(headsAt);

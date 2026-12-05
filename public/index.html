@@ -2797,7 +2797,8 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     nfp:{id:"PAYEMS", calc:"delta", win:"month", dp:0}, unem:{id:"UNRATE", win:"month", dp:1},
     claims:{id:"ICSA", div:1000, win:"week", dp:0}, cpi:{id:"CPIAUCSL", calc:"mom", win:"month", dp:1},
     pce:{id:"PCEPILFE", calc:"mom", win:"month", dp:1}, ppi:{id:"PPIFIS", calc:"mom", win:"month", dp:1},
-    retail:{id:"RSAFS", calc:"mom", win:"month", dp:1}, fomc:{id:"DFF", win:"after", dp:2}
+    retail:{id:"RSAFS", calc:"mom", win:"month", dp:1}, fomc:{id:"DFF", win:"after", dp:2},
+    gdp:{id:"A191RL1Q225SBEA", win:"quarter", dp:1}
   };
   function fredActual(ev, t){
     var m = FRED_ACT[ev.id];
@@ -2811,6 +2812,10 @@ a.lnk .ext{opacity:.65;margin-left:3px}
     if (m.win === "month"){ var py = em === 1 ? ey - 1 : ey, pm = em === 1 ? 12 : em - 1; ok = od.slice(0, 7) === py + "-" + (pm < 10 ? "0" : "") + pm; }
     else if (m.win === "week"){ var ot = Date.parse(od + "T00:00:00Z"); ok = ot >= t - 9 * 86400000 && ot <= t - 2 * 86400000; }
     else if (m.win === "after"){ ok = od > et; }
+    else if (m.win === "quarter"){                       // GDP of the quarter that ended before this release month
+      var cq = Math.floor((em - 1) / 3), pq = cq - 1, qy = ey; if (pq < 0){ pq = 3; qy = ey - 1; }
+      var qm = pq * 3 + 1; ok = od.slice(0, 7) === qy + "-" + (qm < 10 ? "0" : "") + qm;
+    }
     if (!ok) return null;
     var v = last[1];
     if (m.calc === "delta") v = last[1] - prev[1];
